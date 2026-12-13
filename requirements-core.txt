@@ -2,7 +2,7 @@
 # Socle Python 100 % gratuit (local)
 # ============================================================
 # DuckDB : moteur SQL analytique in-process, remplace Athena en local.
-duckdb>=1.4,<2.0
+duckdb>=1.4,<3.0
 # dbt-duckdb : mêmes modèles dbt que dbt-athena, adaptateur local.
 dbt-duckdb>=1.11,<1.12
 # Manipulation de fichiers et Parquet.
