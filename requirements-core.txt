@@ -7,7 +7,7 @@ duckdb>=1.4,<2.0
 dbt-duckdb>=1.11,<1.12
 # Manipulation de fichiers et Parquet.
 pandas>=2.2,<3.0
-pyarrow>=17,<24
+pyarrow>=17,<27
 # Accès S3 / SeaweedFS (optionnel en local).
 boto3>=1.35,<2.0
 # Téléchargement des sources publiques.
