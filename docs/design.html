@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Lakehouse — Mobilité urbaine | Dossier de conception PFE</title>
+<style>
+:root{
+  --ink:#12203a; --muted:#5b6b82; --primary:#0b4f6c; --accent:#0e7490;
+  --bg:#f3f6fa; --card:#ffffff; --line:#dde5ee; --soft:#eef6fa;
+  --warn:#8a5a00; --success:#0f766e; --danger:#b42318;
+  --code-bg:#0f172a; --code-ink:#e2e8f0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:.88em;background:#eef3f8;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#062c3d,#0b4f6c 55%,#0e7490);color:#fff;padding:56px 0 40px}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;font-weight:700}
+.hero h1{font-size:44px;line-height:1.08;margin:10px 0 14px;letter-spacing:-.02em;font-weight:800}
+.hero h1 span{color:#bae6fd}
+.lead{margin:0;max-width:820px;color:#dbe8f3;font-size:17px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.badges span{font-size:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px;color:#eaf3fa}
+.hero-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.hero-kpis div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px}
+.hero-kpis strong{display:block;font-size:22px;line-height:1.15}
+.hero-kpis span{font-size:12px;color:#dbe8f3}
+
+/* Layout */
+.layout{max-width:1400px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.sidebar{position:sticky;top:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;max-height:calc(100vh - 40px);overflow:auto}
+.sidebar h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:0 0 10px}
+.sidebar a{display:block;padding:6px 8px;border-radius:8px;color:#334155;text-decoration:none;font-size:13.5px}
+.sidebar a:hover{background:var(--soft);color:var(--primary);text-decoration:none}
+.sidebar a.active{background:var(--soft);color:var(--primary);font-weight:600}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:24px;box-shadow:0 1px 2px rgba(16,24,40,.04);scroll-margin-top:18px}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px;color:var(--primary);letter-spacing:-.01em}
+h3{font-size:18px;margin:26px 0 8px;color:#0f172a}
+h4{font-size:15px;margin:18px 0 6px;color:var(--primary)}
+p{margin:10px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+
+/* Callouts */
+.callout{border-left:4px solid var(--accent);background:var(--soft);border-radius:0 12px 12px 0;padding:14px 16px;margin:16px 0}
+.callout p:first-child{margin-top:0}
+.callout p:last-child{margin-bottom:0}
+.callout.warn{border-color:#d97706;background:#fffbeb}
+.callout.success{border-color:#0f766e;background:#ecfdf5}
+.callout.danger{border-color:#b42318;background:#fef2f2}
+.callout b{color:var(--primary)}
+.callout.free{border-color:#059669;background:linear-gradient(180deg,#ecfdf5,#f0fdfa)}
+.callout.free b{color:#065f46}
+.chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#0f766e;color:#fff;vertical-align:middle;margin-left:6px}
+.chip.grey{background:#64748b}
+.zero-big{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#064e3b,#0f766e);color:#ecfdf5;border-radius:14px;padding:22px 26px;margin:18px 0}
+.zero-big .num{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.zero-big p{margin:0;color:#d1fae5;font-size:14.5px;max-width:640px}
+.zero-big b{color:#fff}
+.check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:14px 0}
+.check{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff;font-size:14px}
+.check .ok{color:#059669;font-weight:800;shrink:0}
+.check b{color:var(--primary)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{background:#eef6fa;text-align:left;padding:10px 12px;color:var(--primary);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbfdff}
+td code{white-space:nowrap}
+
+/* Diagram */
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0;overflow-x:auto}
+.diagram .caption{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+pre.mermaid{background:transparent;border:0;margin:0;text-align:center;font-family:inherit}
+
+/* Code */
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;margin:14px 0}
+pre.code code{background:transparent;border:0;padding:0;color:inherit;font-size:inherit}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.kpi{background:linear-gradient(180deg,#fff,#f7fbfd);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;color:var(--primary);line-height:1.1}
+.kpi span{font-size:12.5px;color:var(--muted)}
+
+/* Tools */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.tool{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfdff}
+.tool b{display:block;color:var(--primary);margin-bottom:4px}
+.tool small{color:var(--muted);display:block;line-height:1.45}
+
+/* Two columns */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fbfdff}
+.panel h4{margin-top:0}
+.panel ul{margin-bottom:0}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.step{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+.step b{display:block;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.step p{margin:0;font-size:13.5px;color:#334155}
+
+/* Tags */
+.tag{display:inline-block;font-size:11px;color:var(--accent);background:var(--soft);border:1px solid #d8e7f2;padding:2px 8px;border-radius:999px;white-space:nowrap;margin:2px 4px 2px 0}
+.tag.warn{color:#8a5a00;background:#fffbeb;border-color:#f1e2c3}
+
+/* Footer */
+footer{padding:30px 0 50px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Responsive */
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none}
+  .hero h1{font-size:34px}
+  .hero-kpis{grid-template-columns:repeat(2,1fr)}
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .card{padding:22px 18px}
+  .hero-kpis{grid-template-columns:1fr}
+  .hero h1{font-size:29px}
+}
+@media print{
+  body{background:#fff}
+  .sidebar{display:none}
+  .layout{display:block;max-width:100%;padding:0}
+  .card{box-shadow:none;break-inside:avoid;border-radius:0;border:0;border-top:1px solid var(--line)}
+  .hero{background:#0b4f6c !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .diagram{break-inside:avoid}
+  .zero-big{background:#064e3b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .check-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Dossier de conception — PFE 2027 · Data Engineering</div>
+    <h1>Cloud Lakehouse<br><span>Mobilité urbaine</span></h1>
+    <p class="lead">Concevoir une plateforme data lakehouse pour ingérer, transformer et analyser 10 M+ de trajets urbains — avec Spark, DuckDB, dbt, Terraform et Superset, sur une pile 100 % gratuite, puis portable vers AWS ou GCP.</p>
+    <div class="badges">
+      <span>AWS</span><span>DuckDB</span><span>Apache Spark</span><span>Amazon Athena</span><span>dbt</span><span>Terraform</span><span>Apache Superset</span><span>Airflow</span><span>PFE 2027</span><span>0 $ · zéro carte bancaire</span>
+    </div>
+    <div class="hero-kpis">
+      <div><strong>10 M+</strong><span>trajets traités</span></div>
+      <div><strong>&lt; 10 s</strong><span>requêtes analytiques</span></div>
+      <div><strong>0 $</strong><span>coût total (pile gratuite)</span></div>
+      <div><strong>-80 %</strong><span>bytes scannés</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Sommaire">
+    <h2>Sommaire</h2>
+    <a href="#overview">1. Vue d'ensemble</a>
+    <a href="#probleme">2. Problème &amp; objectifs</a>
+    <a href="#architecture">3. Architecture globale</a>
+    <a href="#flux">4. Flux de données</a>
+    <a href="#couches">5. Couches lakehouse</a>
+    <a href="#modele">6. Modèle de données</a>
+    <a href="#sources">7. Sources de données</a>
+    <a href="#outils">8. Outils &amp; justifications</a>
+    <a href="#ingestion">9. Ingestion</a>
+    <a href="#spark">10. Transformation Spark</a>
+    <a href="#dbt">11. Modélisation dbt</a>
+    <a href="#airflow">12. Orchestration Airflow</a>
+    <a href="#qualite">13. Qualité des données</a>
+    <a href="#gouvernance">14. Catalogue &amp; gouvernance</a>
+    <a href="#bi">15. BI &amp; dashboards</a>
+    <a href="#terraform">16. Terraform</a>
+    <a href="#cicd">17. CI/CD</a>
+    <a href="#observabilite">18. Observabilité &amp; coûts</a>
+    <a href="#securite">19. Sécurité</a>
+    <a href="#env">20. Environnements</a>
+    <a href="#gratuit" style="color:#0f766e;font-weight:700">★ 21. Mode 100 % gratuit</a>
+    <a href="#plan">22. Plan de mise en œuvre</a>
+    <a href="#kpis">23. KPIs</a>
+    <a href="#risques">24. Risques &amp; parades</a>
+    <a href="#local">25. Développement local-first</a>
+    <a href="#variantes">26. Variantes cloud</a>
+    <a href="#pitch">27. Pitch PFE &amp; CV</a>
+    <a href="#annexes">28. Annexes</a>
+  </aside>
+
+  <main>
+
+    <!-- ===================== 1. VUE D'ENSEMBLE ===================== -->
+    <section class="card" id="overview">
+      <h2>1. Vue d'ensemble</h2>
+      <p class="sub">Le projet en une page : objectif, périmètre, livrables et chiffres clés.</p>
+
+      <div class="callout">
+        <p><b>En une phrase :</b> construire une plateforme lakehouse qui transforme des données de mobilité brutes et hétérogènes en tables analytiques fiables, interrogeables en SQL et exposées dans des dashboards — exécutable <b>gratuitement sur un laptop</b>, puis portable sur AWS sans changer le code.</p>
+      </div>
+
+      <h3>Fiche projet</h3>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>Nom de code</th><td><code>mobility-lakehouse</code></td></tr>
+            <tr><th>Domaine</th><td>Mobilité urbaine, transport, smart city</td></tr>
+            <tr><th>Cloud</th><td>Aucun coût : développement local (DuckDB, MinIO, dbt, Superset) ; démo optionnelle sur tiers gratuits AWS / GCP (variantes documentées)</td></tr>
+            <tr><th>Volume cible</th><td>10 M+ trajets, 3–6 mois de données NYC TLC + vélos + GTFS + météo</td></tr>
+            <tr><th>Format</th><td>Parquet (raw / bronze / silver / gold), partitionné par date</td></tr>
+            <tr><th>Fraîcheur</th><td>Batch quotidien — SLA &lt; 24 h ; variante streaming &lt; 30 s</td></tr>
+            <tr><th>Coût cible</th><td><b>0 $ — aucun paiement, aucune carte bancaire</b> (voir §21)</td></tr>
+            <tr><th>Durée</th><td>8 semaines (MVP en 4 semaines)</td></tr>
+            <tr><th>Livrable principal</th><td>Dépôt GitHub reproductible + dashboards + documentation + démo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Objectifs mesurables</h3>
+      <div class="kpi-grid">
+        <div class="kpi"><b>10 M+</b><span>trajets ingérés et modélisés</span></div>
+        <div class="kpi"><b>&lt; 10 s</b><span>p95 des requêtes Athena</span></div>
+        <div class="kpi"><b>0 $</b><span>coût total du projet</span></div>
+        <div class="kpi"><b>99 %</b><span>de trajets valides</span></div>
+        <div class="kpi"><b>100 %</b><span>infrastructure Terraform</span></div>
+        <div class="kpi"><b>30+</b><span>tests de qualité</span></div>
+      </div>
+
+      <h3>Ce que vous allez apprendre</h3>
+      <div class="tool-grid">
+        <div class="tool"><b>Cloud &amp; coût</b><small>S3, IAM, Glue, Athena, budgets — et la compétence la plus demandée : concevoir une stack <b>gratuite et portable</b> (MinIO, DuckDB, dbt).</small></div>
+        <div class="tool"><b>Big Data</b><small>Spark, partitionnement, shuffle, broadcast join, petits fichiers.</small></div>
+        <div class="tool"><b>Data modeling</b><small>Star schema, grain, dimensions, faits, agrégats.</small></div>
+        <div class="tool"><b>Transformation</b><small>dbt, tests, documentation, lineage.</small></div>
+        <div class="tool"><b>Orchestration</b><small>Airflow, retries, idempotence, backfill.</small></div>
+        <div class="tool"><b>IaC &amp; CI/CD</b><small>Terraform, GitHub Actions, OIDC, environnements.</small></div>
+      </div>
+
+      <h3>Périmètre</h3>
+      <div class="cols">
+        <div class="panel">
+          <h4>Inclus dans le MVP</h4>
+          <ul>
+            <li>Ingestion batch de 3–6 mois de NYC TLC + zones + météo.</li>
+            <li>Lakehouse Bronze / Silver / Gold sur MinIO (local), miroir S3 documenté.</li>
+            <li>Spark pour le nettoyage et l'enrichissement.</li>
+            <li>dbt-athena pour les marts et les tests.</li>
+            <li>5 dashboards Superset.</li>
+            <li>Terraform + GitHub Actions.</li>
+            <li>30+ contrôles qualité et quarantaine.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Hors périmètre (roadmap)</h4>
+          <ul>
+            <li>Streaming temps réel (Kinesis/MSK) — variante.</li>
+            <li>Modèle ML de prédiction de la demande.</li>
+            <li>Application mobile ou API publique.</li>
+            <li>Multi-cloud actif (GCP/Azure documentés, non déployés).</li>
+            <li>Données personnelles réelles.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <p><b>Critère de réussite :</b> un recruteur peut cloner le repo, lancer <code>make demo</code> <u>sans compte cloud ni carte bancaire</u>, charger un mois de données et voir les dashboards en moins d'une heure.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. PROBLÈME & OBJECTIFS ===================== -->
+    <section class="card" id="probleme">
+      <h2>2. Problème métier &amp; objectifs</h2>
+      <p class="sub">Pourquoi une ville ou un opérateur de transport a besoin de cette plateforme.</p>
+
+      <h3>Contexte</h3>
+      <p>Une autorité de transport dispose de données de mobilité provenant de sources multiples : trajets taxi, vélos en libre-service, horaires GTFS, météo, capteurs GPS. Ces données sont stockées dans des fichiers CSV/Parquet, des API et une base opérationnelle qui ne passe pas à l'échelle. Les analystes passent plus de temps à nettoyer et joindre les fichiers qu'à produire des insights.</p>
+
+      <p>Les questions métier sont simples, mais les données ne le sont pas :</p>
+      <ul>
+        <li>Quelles zones et quelles heures concentrent la demande ?</li>
+        <li>Quels trajets sont les plus longs, les plus chers, les plus polluants ?</li>
+        <li>Comment la météo influence-t-elle la demande et la durée des trajets ?</li>
+        <li>Quelles zones sont mal desservies ou sous-utilisées ?</li>
+        <li>Quels pics nécessitent plus de véhicules ou de personnel ?</li>
+        <li>Quelle est l'empreinte CO<sub>2</sub> estimée par zone et par jour ?</li>
+      </ul>
+
+      <h3>Personas</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Persona</th><th>Besoin</th><th>Ce que la plateforme fournit</th></tr></thead>
+          <tbody>
+            <tr><td>Planificateur transport</td><td>Comprendre la demande par zone/heure</td><td>Heatmap, agrégats horaires, comparaison de zones</td></tr>
+            <tr><td>Opérations</td><td>Anticiper les pics et les incidents</td><td>Dashboard temps réel (variante streaming), alertes</td></tr>
+            <tr><td>Analyste data</td><td>Requêter sans dépendre de l'IT</td><td>Athena + tables Gold documentées</td></tr>
+            <tr><td>Responsable ESG</td><td>Estimer l'empreinte carbone</td><td>Agrégats CO<sub>2</sub> par zone et par jour</td></tr>
+            <tr><td>Data engineer</td><td>Fiabilité, coût, évolutivité</td><td>Pipeline idempotent, tests, IaC, monitoring</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Objectifs SMART</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Objectif</th><th>Indicateur</th><th>Cible</th><th>Échéance</th></tr></thead>
+          <tbody>
+            <tr><td>Ingérer les données</td><td>Nombre de trajets traités</td><td>10 M+</td><td>Semaine 3</td></tr>
+            <tr><td>Réduire le temps de requête</td><td>p95 requêtes (DuckDB / Athena)</td><td>&lt; 10 s</td><td>Semaine 5</td></tr>
+            <tr><td>Garantir la qualité</td><td>Taux de trajets valides</td><td>&gt; 99 %</td><td>Semaine 4</td></tr>
+            <tr><td>Garantir la gratuité</td><td>Facture cloud (tous comptes)</td><td><b>0 $</b></td><td>En continu</td></tr>
+            <tr><td>Automatiser</td><td>Ressources déployées par Terraform</td><td>100 %</td><td>Semaine 7</td></tr>
+            <tr><td>Documenter</td><td>Tests dbt + checks</td><td>30+</td><td>Semaine 7</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Contraintes</h3>
+      <div class="cols">
+        <div class="panel">
+          <h4>Techniques</h4>
+          <ul>
+            <li>Aucun compte cloud payant requis : laptop + Docker + GitHub suffisent (§21).</li>
+            <li>Pas de données personnelles réelles.</li>
+            <li>Un seul développeur, 10–12 h/semaine.</li>
+            <li>Reproductibilité obligatoire (<code>terraform apply</code> + <code>docker compose up</code>).</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Métier</h4>
+          <ul>
+            <li>Les données TLC sont publiques et anonymisées.</li>
+            <li>Les zones doivent être lisibles par un non-technicien.</li>
+            <li>Les dashboards doivent répondre à 5 questions maximum.</li>
+            <li>Le coût doit être explicable ligne par ligne.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. ARCHITECTURE GLOBALE ===================== -->
+    <section class="card" id="architecture">
+      <h2>3. Architecture globale</h2>
+      <p class="sub">Vue de bout en bout : sources, ingestion, lakehouse, catalogue, serving, plateforme.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  subgraph SRC["Sources"]
+    TLC["NYC TLC<br/>Parquet"]
+    BIKE["Divvy / Citi Bike"]
+    GTFS["GTFS / GPS bus"]
+    WEA["Météo API"]
+  end
+
+  subgraph ING["Ingestion"]
+    PY["Python<br/>checksum + manifest"]
+    AF["Airflow<br/>orchestration"]
+  end
+
+  subgraph LAKE["Amazon S3 — Data Lake"]
+    RAW["raw/<br/>immuable"]
+    BRZ["bronze/<br/>Parquet"]
+    SLV["silver/<br/>nettoyé"]
+    GLD["gold/<br/>marts"]
+  end
+
+  subgraph PROC["Traitement"]
+    SPK["Spark<br/>EMR Serverless"]
+    DBT["dbt-athena<br/>staging → marts"]
+    QUA["Qualité<br/>dbt tests + GE"]
+  end
+
+  subgraph GOV["Gouvernance"]
+    GLUE["Glue Data Catalog"]
+    LF["Lake Formation<br/>option"]
+  end
+
+  subgraph SERVE["Serving"]
+    ATH["Amazon Athena"]
+    SUP["Apache Superset"]
+  end
+
+  subgraph PLAT["Plateforme"]
+    TF["Terraform"]
+    CI["GitHub Actions"]
+    CW["CloudWatch<br/>+ Budgets"]
+  end
+
+  TLC --> PY
+  BIKE --> PY
+  GTFS --> PY
+  WEA --> PY
+  AF --> PY
+  PY --> RAW
+  RAW --> SPK
+  SPK --> BRZ
+  BRZ --> SPK
+  SPK --> SLV
+  SLV --> DBT
+  DBT --> GLD
+  DBT --> QUA
+  GLD --> ATH
+  SLV --> ATH
+  ATH --> SUP
+  GLUE -. catalogue .-> RAW
+  GLUE -. catalogue .-> SLV
+  GLUE -. catalogue .-> GLD
+  TF -. provisionne .-> LAKE
+  TF -. provisionne .-> PROC
+  CI -. déploie .-> TF
+  CW -. surveille .-> SPK
+  CW -. surveille .-> ATH
+        </pre>
+        <div class="caption">Figure 1 — Architecture globale du lakehouse sur AWS.</div>
+      </div>
+
+      <h3>Rôle de chaque couche</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Couche</th><th>Rôle</th><th>Technologie</th><th>Sortie</th></tr></thead>
+          <tbody>
+            <tr><td>Sources</td><td>Données brutes publiques et API</td><td>TLC, Divvy, GTFS, météo</td><td>Fichiers / JSON</td></tr>
+            <tr><td>Ingestion</td><td>Télécharger, vérifier, uploader</td><td>Python, Airflow</td><td><code>s3://.../raw/</code></td></tr>
+            <tr><td>Bronze</td><td>Copie brute immuable, format colonnaire</td><td>Spark, Parquet</td><td><code>bronze/</code></td></tr>
+            <tr><td>Silver</td><td>Nettoyage, typage, déduplication, enrichissement</td><td>Spark</td><td><code>silver/</code></td></tr>
+            <tr><td>Gold</td><td>Modèle en étoile, agrégats métier</td><td>dbt-athena</td><td><code>gold/</code></td></tr>
+            <tr><td>Catalogue</td><td>Schémas, partitions, descriptions</td><td>Glue Data Catalog</td><td>Tables Athena</td></tr>
+            <tr><td>Serving</td><td>Requêtes SQL et dashboards</td><td>Athena, Superset</td><td>KPIs</td></tr>
+            <tr><td>Plateforme</td><td>Provisionnement, CI/CD, monitoring</td><td>Terraform, GitHub Actions, CloudWatch</td><td>Infra reproductible</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Mapping des services AWS</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Besoin</th><th>Service AWS</th><th>Pourquoi</th><th>Alternative</th></tr></thead>
+          <tbody>
+            <tr><td>Stockage objet</td><td>Amazon S3</td><td>Durable, pas cher, standard du lakehouse</td><td>GCS, ADLS</td></tr>
+            <tr><td>Calcul Spark</td><td>EMR Serverless</td><td>Pas de cluster à gérer, facturation à l'usage</td><td>Glue ETL, Databricks</td></tr>
+            <tr><td>Catalogue</td><td>Glue Data Catalog</td><td>Intégré à Athena et Spark</td><td>Hive Metastore, Unity Catalog</td></tr>
+            <tr><td>SQL analytique</td><td>Athena</td><td>Serverless, paiement à la requête</td><td>Redshift Serverless, Trino</td></tr>
+            <tr><td>Transformation</td><td>dbt-athena</td><td>SQL versionné, tests, docs, lineage</td><td>Spark SQL, Dataform</td></tr>
+            <tr><td>Orchestration</td><td>Airflow (MWAA ou local)</td><td>Standard, DAGs, retries, backfill</td><td>Dagster, Prefect</td></tr>
+            <tr><td>BI</td><td>Superset</td><td>Open source, connexion Athena</td><td>QuickSight, Metabase</td></tr>
+            <tr><td>IaC</td><td>Terraform</td><td>Multi-cloud, state, modules</td><td>CDK, Pulumi</td></tr>
+            <tr><td>CI/CD</td><td>GitHub Actions</td><td>Intégré au repo, OIDC</td><td>GitLab CI, Jenkins</td></tr>
+            <tr><td>Monitoring</td><td>CloudWatch + Budgets</td><td>Logs, métriques, alarmes, coût</td><td>Grafana, Datadog</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Décisions d'architecture</h3>
+      <div class="callout">
+        <p><b>Pourquoi un lakehouse plutôt qu'un entrepôt classique ?</b> Les données sont majoritairement des fichiers Parquet volumineux, les requêtes sont analytiques et sporadiques, et le budget est limité. Un lakehouse en fichiers ouverts (<b>MinIO + DuckDB en local, S3 + Athena en cloud</b>) évite de payer un cluster en permanence, tout en gardant un modèle en étoile et des tests. Même format Parquet dans les deux cas : rien à réécrire.</p>
+      </div>
+      <div class="callout">
+        <p><b>Pourquoi Athena plutôt que Redshift ?</b> Athena est serverless et facturé au volume scanné. Avec un bon partitionnement, les requêtes coûtent quelques centimes. Redshift est plus performant sur des charges concurrentes, mais son coût minimum est disproportionné pour un projet étudiant.</p>
+      </div>
+      <div class="callout warn">
+        <p><b>Pourquoi pas Databricks ou Snowflake ?</b> Ce sont d'excellents outils, mais ils ajoutent un coût et une complexité de compte qui ne sont pas nécessaires pour prouver les compétences cloud + Spark + modélisation. Le projet reste portable : le code Spark et le SQL dbt peuvent être adaptés.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. FLUX DE DONNÉES ===================== -->
+    <section class="card" id="flux">
+      <h2>4. Flux de données</h2>
+      <p class="sub">Le parcours d'un fichier, de la source au dashboard.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant SRC as Source
+  participant AF as Airflow
+  participant PY as Python ingest
+  participant S3 as Amazon S3
+  participant SP as Spark
+  participant GL as Glue Catalog
+  participant DB as dbt
+  participant AT as Athena
+  participant BI as Superset
+
+  SRC->>AF: Nouveau fichier / API
+  AF->>PY: Trigger ingestion
+  PY->>PY: Checksum + validation
+  PY->>S3: PUT raw/ (idempotent)
+  PY->>AF: Manifest OK
+  AF->>SP: Bronze → Silver
+  SP->>S3: Write silver/ partitionné
+  SP->>GL: Mise à jour partitions
+  AF->>DB: dbt run + dbt test
+  DB->>AT: Création / refresh marts
+  DB->>AF: Tests OK
+  AF->>BI: Refresh datasets
+  BI->>AT: Requêtes SQL
+  AT->>BI: Résultats / KPIs
+        </pre>
+        <div class="caption">Figure 2 — Flux batch de bout en bout, orchestré par Airflow.</div>
+      </div>
+
+      <h3>Batch vs streaming</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Critère</th><th>Batch (MVP)</th><th>Streaming (variante)</th></tr></thead>
+          <tbody>
+            <tr><td>Source</td><td>Fichiers TLC, Divvy, GTFS, météo</td><td>GPS bus, événements de trajets</td></tr>
+            <tr><td>Ingestion</td><td>Python + Airflow, 1 fois/jour</td><td>Kinesis/MSK + Spark Structured Streaming</td></tr>
+            <tr><td>Latence</td><td>&lt; 24 h</td><td>&lt; 30 s</td></tr>
+            <tr><td>Stockage</td><td>S3 Parquet partitionné</td><td>S3 + Delta/Iceberg, checkpoint</td></tr>
+            <tr><td>Complexité</td><td>Faible</td><td>Élevée (watermark, exactly-once, late data)</td></tr>
+            <tr><td>Quand l'utiliser</td><td>Analyse historique, planification</td><td>Supervision opérationnelle, alertes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fraîcheur et SLA</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Fréquence</th><th>Fraîcheur cible</th><th>Alerte si</th></tr></thead>
+          <tbody>
+            <tr><td><code>raw.tlc_trips</code></td><td>Mensuelle</td><td>Fichier du mois disponible</td><td>&gt; 2 jours après publication</td></tr>
+            <tr><td><code>silver.trips_clean</code></td><td>Quotidienne</td><td>&lt; 24 h</td><td>&gt; 26 h</td></tr>
+            <tr><td><code>gold.fact_trips</code></td><td>Quotidienne</td><td>&lt; 24 h</td><td>&gt; 26 h</td></tr>
+            <tr><td><code>gold.agg_demand_hourly</code></td><td>Quotidienne</td><td>&lt; 24 h</td><td>&gt; 26 h</td></tr>
+            <tr><td>Dashboards Superset</td><td>Quotidienne</td><td>&lt; 25 h</td><td>&gt; 26 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Gestion des données en retard</h3>
+      <ul>
+        <li><b>Fichier mensuel TLC :</b> un sensor vérifie la présence du fichier ; si absent, le DAG échoue avec une alerte, pas de données partielles.</li>
+        <li><b>Météo :</b> retry avec backoff exponentiel ; si l'API est indisponible, on charge la météo du jour précédent et on marque la partition comme incomplète.</li>
+        <li><b>Retraitement :</b> les partitions Silver/Gold sont réécrites par <code>trip_date</code> (overwrite idempotent).</li>
+        <li><b>Late data :</b> une fenêtre de reprise de 7 jours permet de rejouer les partitions concernées.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 5. COUCHES LAKEHOUSE ===================== -->
+    <section class="card" id="couches">
+      <h2>5. Couches Bronze / Silver / Gold</h2>
+      <p class="sub">Le modèle medallion appliqué aux données de mobilité.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  subgraph BRN["Bronze — brut, immuable"]
+    B1["Fichiers source convertis en Parquet"]
+    B2["Partition par source + ingestion_date"]
+    B3["Aucune règle métier"]
+  end
+
+  subgraph SLV["Silver — nettoyé, conforme"]
+    S1["Typage, déduplication, filtrage"]
+    S2["Jointure zones + météo"]
+    S3["Règles qualité + quarantaine"]
+  end
+
+  subgraph GLD["Gold — métier, agrégé"]
+    G1["fact_trips"]
+    G2["dim_zone, dim_date, dim_weather"]
+    G3["agg_demand_hourly, agg_congestion, agg_co2"]
+  end
+
+  BRN --> SLV --> GLD
+        </pre>
+        <div class="caption">Figure 3 — Les trois couches du lakehouse et leur responsabilité.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Couche</th><th>Objectif</th><th>Format</th><th>Partitionnement</th><th>Rétention</th><th>Consommateur</th></tr></thead>
+          <tbody>
+            <tr><td><b>Raw</b></td><td>Copie fidèle de la source, pour rejouer</td><td>Parquet / JSON / CSV</td><td><code>source/ingestion_date</code></td><td>2 ans</td><td>Spark</td></tr>
+            <tr><td><b>Bronze</b></td><td>Données brutes typées, sans métier</td><td>Parquet</td><td><code>source/year/month</code></td><td>2 ans</td><td>Spark</td></tr>
+            <tr><td><b>Silver</b></td><td>Données propres, enrichies, testées</td><td>Parquet</td><td><code>trip_date</code></td><td>2 ans</td><td>dbt, Athena</td></tr>
+            <tr><td><b>Gold</b></td><td>Marts métier, KPIs</td><td>Parquet / tables Athena</td><td><code>date</code> / <code>borough</code></td><td>3 ans</td><td>Superset, analystes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Règles de nommage</h3>
+      <pre class="code"><code>s3://mobility-lakehouse-&lt;env&gt;/
+  raw/source=tlc/yellow/year=2024/month=01/yellow_tripdata_2024-01.parquet
+  bronze/source=tlc/year=2024/month=01/part-*.parquet
+  silver/trips/trip_date=2024-01-15/part-*.parquet
+  gold/fact_trips/trip_date=2024-01-15/part-*.parquet
+  gold/agg_demand_hourly/date=2024-01-15/part-*.parquet
+  quarantine/trips_invalid/ingestion_date=2024-01-15/part-*.parquet</code></pre>
+
+      <h3>Bonnes pratiques par couche</h3>
+      <div class="cols">
+        <div class="panel">
+          <h4>Bronze</h4>
+          <ul>
+            <li>Ne jamais modifier un fichier brut.</li>
+            <li>Conserver le nom et le checksum d'origine.</li>
+            <li>Convertir en Parquet pour éviter de rescanner du CSV.</li>
+            <li>Ajouter <code>_ingested_at</code>, <code>_source_file</code>, <code>_checksum</code>.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Silver</h4>
+          <ul>
+            <li>Schéma explicite, pas d'inférence.</li>
+            <li>Déduplication sur la clé métier.</li>
+            <li>Filtrer les trajets invalides vers la quarantaine.</li>
+            <li>Jointures zones et météo.</li>
+            <li>Colonnes dérivées : durée, vitesse, CO<sub>2</sub>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Petits fichiers et compaction</h3>
+      <p>Spark écrit un fichier par partition et par tâche. Sans contrôle, le lakehouse accumule des milliers de petits fichiers, ce qui dégrade Athena et augmente le coût des métadonnées.</p>
+      <ul>
+        <li>Limiter le nombre de fichiers avec <code>maxRecordsPerFile</code> et <code>coalesce</code> avant écriture.</li>
+        <li>Compacter les partitions Silver/Gold avec un job hebdomadaire (<code>OPTIMIZE</code> si Delta, réécriture de partition sinon).</li>
+        <li>Viser des fichiers de <b>128–512 Mo</b>.</li>
+        <li>Surveiller le nombre de fichiers par partition dans le tableau de bord ops.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 6. MODÈLE DE DONNÉES ===================== -->
+    <section class="card" id="modele">
+      <h2>6. Modèle de données</h2>
+      <p class="sub">Un modèle en étoile simple, déclaré au bon grain, avec des dimensions conformes.</p>
+
+      <div class="callout">
+        <p><b>Grain de <code>fact_trips</code> :</b> une ligne = un trajet terminé, identifié par <code>trip_id</code>. Toutes les métriques (durée, distance, prix, CO<sub>2</sub>) sont calculées à ce grain.</p>
+      </div>
+
+      <div class="diagram">
+        <pre class="mermaid">
+erDiagram
+  FACT_TRIPS {
+    bigint trip_id PK
+    date trip_date FK
+    int pickup_zone_id FK
+    int dropoff_zone_id FK
+    timestamp pickup_ts
+    timestamp dropoff_ts
+    decimal distance_km
+    decimal duration_min
+    decimal fare_amount
+    decimal tip_amount
+    int passenger_count
+    decimal co2_kg
+  }
+
+  DIM_ZONE {
+    int zone_id PK
+    string zone_name
+    string borough
+    string service_zone
+    double latitude
+    double longitude
+  }
+
+  DIM_DATE {
+    date date_id PK
+    int year
+    int month
+    int day
+    int weekday
+    boolean is_weekend
+    string season
+  }
+
+  DIM_WEATHER {
+    date weather_date PK
+    decimal temp_c
+    decimal precipitation_mm
+    decimal snow_mm
+    decimal wind_kmh
+    string condition
+  }
+
+  FACT_TRIPS }o--|| DIM_ZONE : pickup / dropoff
+  FACT_TRIPS }o--|| DIM_DATE : date
+  FACT_TRIPS }o--|| DIM_WEATHER : weather
+        </pre>
+        <div class="caption">Figure 4 — Modèle en étoile : une table de faits, trois dimensions.</div>
+      </div>
+
+      <h3>Schémas des tables</h3>
+      <h4><code>gold.fact_trips</code></h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Colonne</th><th>Type</th><th>Description</th><th>Règle</th></tr></thead>
+          <tbody>
+            <tr><td><code>trip_id</code></td><td>BIGINT</td><td>Identifiant du trajet</td><td>PK, unique, non nul</td></tr>
+            <tr><td><code>trip_date</code></td><td>DATE</td><td>Date de départ</td><td>FK vers <code>dim_date</code></td></tr>
+            <tr><td><code>pickup_zone_id</code></td><td>INT</td><td>Zone de départ</td><td>FK vers <code>dim_zone</code></td></tr>
+            <tr><td><code>dropoff_zone_id</code></td><td>INT</td><td>Zone d'arrivée</td><td>FK vers <code>dim_zone</code></td></tr>
+            <tr><td><code>pickup_ts</code></td><td>TIMESTAMP</td><td>Départ</td><td>&lt;= <code>dropoff_ts</code></td></tr>
+            <tr><td><code>dropoff_ts</code></td><td>TIMESTAMP</td><td>Arrivée</td><td>&gt;= <code>pickup_ts</code></td></tr>
+            <tr><td><code>distance_km</code></td><td>DECIMAL(10,2)</td><td>Distance estimée</td><td>&gt;= 0</td></tr>
+            <tr><td><code>duration_min</code></td><td>DECIMAL(10,2)</td><td>Durée</td><td>&gt; 0 et &lt; 24 h</td></tr>
+            <tr><td><code>fare_amount</code></td><td>DECIMAL(10,2)</td><td>Montant</td><td>&gt;= 0</td></tr>
+            <tr><td><code>tip_amount</code></td><td>DECIMAL(10,2)</td><td>Pourboire</td><td>&gt;= 0</td></tr>
+            <tr><td><code>passenger_count</code></td><td>INT</td><td>Passagers</td><td>0–8</td></tr>
+            <tr><td><code>co2_kg</code></td><td>DECIMAL(10,3)</td><td>Émission estimée</td><td>&gt;= 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4><code>gold.dim_zone</code></h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Colonne</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>zone_id</code></td><td>INT</td><td>Clé de la zone TLC</td></tr>
+            <tr><td><code>zone_name</code></td><td>STRING</td><td>Nom lisible</td></tr>
+            <tr><td><code>borough</code></td><td>STRING</td><td>Arrondissement</td></tr>
+            <tr><td><code>service_zone</code></td><td>STRING</td><td>Zone de service</td></tr>
+            <tr><td><code>latitude</code></td><td>DOUBLE</td><td>Centroïde</td></tr>
+            <tr><td><code>longitude</code></td><td>DOUBLE</td><td>Centroïde</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4><code>gold.agg_demand_hourly</code></h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Colonne</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>trip_date</code></td><td>DATE</td><td>Date</td></tr>
+            <tr><td><code>hour</code></td><td>INT</td><td>Heure (0–23)</td></tr>
+            <tr><td><code>pickup_zone_id</code></td><td>INT</td><td>Zone de départ</td></tr>
+            <tr><td><code>trip_count</code></td><td>BIGINT</td><td>Nombre de trajets</td></tr>
+            <tr><td><code>avg_fare</code></td><td>DECIMAL(10,2)</td><td>Prix moyen</td></tr>
+            <tr><td><code>avg_duration_min</code></td><td>DECIMAL(10,2)</td><td>Durée moyenne</td></tr>
+            <tr><td><code>demand_index</code></td><td>DECIMAL(10,2)</td><td>Trajets / moyenne de la zone</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Dimensions à évolution lente (SCD2)</h3>
+      <p>La dimension <code>dim_zone</code> peut évoluer (changement de nom, de borough). Pour un PFE, une SCD2 simple est un bon signal :</p>
+      <pre class="code"><code>zone_id | zone_name | borough | valid_from | valid_to | is_current
+1       | Newark   | EWR     | 2024-01-01 | NULL     | true
+1       | Newark   | EWR     | 2023-01-01 | 2023-12-31 | false</code></pre>
+      <p>Les faits référencent la version valide à la date du trajet. En pratique, une SCD1 suffit pour le MVP ; la SCD2 est un bonus.</p>
+
+      <h3>Partitionnement et clustering</h3>
+      <ul>
+        <li><code>fact_trips</code> : partitionné par <code>trip_date</code> (jour), clustérisé par <code>pickup_zone_id</code> si Athena le supporte.</li>
+        <li><code>agg_demand_hourly</code> : partitionné par <code>trip_date</code>.</li>
+        <li><code>dim_zone</code> et <code>dim_date</code> : petites tables, non partitionnées.</li>
+        <li>Éviter les partitions de moins de 128 Mo ; regrouper par mois si le volume journalier est faible.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 7. SOURCES ===================== -->
+    <section class="card" id="sources">
+      <h2>7. Sources de données</h2>
+      <p class="sub">Des données publiques, réalistes et volumineuses — sans réutiliser les datasets du CV.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Source</th><th>Format</th><th>Volume estimé</th><th>Fréquence</th><th>Mode</th><th>Qualité / risques</th></tr></thead>
+          <tbody>
+            <tr><td><b>NYC TLC Yellow Taxi</b></td><td>Parquet</td><td>~3 M trajets/mois</td><td>Mensuelle</td><td>Batch</td><td>Prix négatifs, distance nulle, zones inconnues</td></tr>
+            <tr><td><b>NYC TLC Green Taxi</b></td><td>Parquet</td><td>~500k trajets/mois</td><td>Mensuelle</td><td>Batch</td><td>Schéma légèrement différent</td></tr>
+            <tr><td><b>Divvy / Citi Bike</b></td><td>CSV</td><td>~1 M trajets/mois</td><td>Mensuelle</td><td>Batch</td><td>Stations manquantes, trajets &lt; 60 s</td></tr>
+            <tr><td><b>GTFS</b></td><td>ZIP / CSV</td><td>~10k arrêts, ~1k lignes</td><td>Trimestrielle</td><td>Batch</td><td>Versions de planning, timezone</td></tr>
+            <tr><td><b>Météo</b></td><td>JSON / CSV</td><td>~8 760 lignes/an</td><td>Horaire</td><td>API</td><td>Heures manquantes, limites d'API, unités</td></tr>
+            <tr><td><b>Taxi Zone Lookup</b></td><td>CSV</td><td>265 zones</td><td>Statique</td><td>Batch</td><td>Référentiel à versionner</td></tr>
+            <tr><td><b>GPS bus synthétique</b></td><td>JSON</td><td>~1 M événements/jour</td><td>Temps réel</td><td>Streaming</td><td>Variante : ordre, retard, doublons</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pourquoi ces sources</h3>
+      <ul>
+        <li><b>Volume :</b> 3–6 mois de TLC suffisent pour dépasser 10 M de lignes et justifier Spark.</li>
+        <li><b>Hétérogénéité :</b> Parquet, CSV, JSON, API, GTFS — vous apprenez à ingérer des formats différents.</li>
+        <li><b>Jointures :</b> zones, dates, météo — vous pouvez modéliser un vrai schéma en étoile.</li>
+        <li><b>Domaine :</b> la mobilité est compréhensible par un recruteur non technique.</li>
+        <li><b>Éthique :</b> données publiques et anonymisées ; pas de PII réelle.</li>
+      </ul>
+
+      <h3>Problèmes de qualité typiques</h3>
+      <div class="cols">
+        <div class="panel">
+          <h4>TLC</h4>
+          <ul>
+            <li><code>fare_amount</code> négatif ou nul.</li>
+            <li><code>trip_distance = 0</code> mais durée &gt; 0.</li>
+            <li><code>dropoff_ts &lt; pickup_ts</code>.</li>
+            <li><code>PULocationID</code> inconnu dans le référentiel.</li>
+            <li>Doublons sur <code>trip_id</code> après retraitement.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Divvy / GTFS / météo</h4>
+          <ul>
+            <li>Station de départ ou d'arrivée absente.</li>
+            <li>Trajets de moins de 60 secondes (tests).</li>
+            <li>GTFS : plusieurs versions de planning.</li>
+            <li>Météo : heures manquantes, fuseau horaire.</li>
+            <li>API : rate limit, timeouts, retries.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <p><b>Coût des sources : 0 $.</b> NYC TLC est 100 % gratuit et public (mise à jour mensuelle, miroir sur <code>s3://nyc-tlc</code> via l'Open Data Registry). Météo : la clé OpenWeather nécessite une inscription — pour rester strictement à zéro, utilisez <b>Open-Meteo</b> (API gratuite, sans clé) ou <b>Meteostat</b> pour l'historique. Le script d'ingestion est identique, seule l'URL change.</p>
+      </div>
+
+      <div class="callout warn">
+        <p><b>Licences :</b> vérifier les conditions de chaque source avant publication. NYC TLC et GTFS sont généralement ouverts ; Divvy/Citi Bike et les API météo ont leurs propres termes. Ne pas republier les données brutes sans autorisation.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 8. OUTILS ===================== -->
+    <section class="card" id="outils">
+      <h2>8. Outils &amp; justifications</h2>
+      <p class="sub">Chaque outil a un rôle précis. Si vous ne pouvez pas expliquer pourquoi il est là, retire-le.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Catégorie</th><th>Outil</th><th>Rôle</th><th>Pourquoi ce choix</th><th>Alternative</th></tr></thead>
+          <tbody>
+            <tr><td>Cloud <span class="small">(option)</span></td><td><b>Aucun en dev</b> — local ; AWS en cible</td><td>Exécution et démo</td><td>0 $ : laptop + GitHub ; AWS seulement en tiers gratuit</td><td>GCP Sandbox, Azure crédits</td></tr>
+            <tr><td>Stockage</td><td><b>MinIO</b> (local) → S3 (prod)</td><td>Data lake objet</td><td>API S3 identique en local : migration sans changer le code</td><td>GCS, ADLS</td></tr>
+            <tr><td>Calcul</td><td><b>PySpark local</b> → EMR Serverless</td><td>Spark</td><td>Même API ; le cloud n'apporte que l'échelle</td><td>Glue ETL, Databricks</td></tr>
+            <tr><td>Catalogue</td><td><b>DuckDB / Hive local</b> → Glue</td><td>Métadonnées</td><td>Inutile en local mono-utilisateur</td><td>Unity Catalog</td></tr>
+            <tr><td>SQL</td><td><b>DuckDB</b> → Athena</td><td>Requêtes analytiques</td><td>Gratuit, in-process, lit du Parquet direct ; Athena paie au scan</td><td>Trino, Redshift</td></tr>
+            <tr><td>Transformation</td><td><b>dbt-duckdb</b> → dbt-athena</td><td>Modèles SQL, tests, docs</td><td>Même projet dbt, seul l'adaptateur change</td><td>Spark SQL, Dataform</td></tr>
+            <tr><td>Orchestration</td><td>Airflow</td><td>DAGs, retries, backfill</td><td>Standard du marché</td><td>Dagster, Prefect</td></tr>
+            <tr><td>Qualité</td><td>dbt tests + Great Expectations</td><td>Contrôles de données</td><td>Complémentaires : SQL + Python</td><td>Soda Core</td></tr>
+            <tr><td>BI</td><td>Superset</td><td>Dashboards</td><td>Open source, SQL, léger</td><td>Metabase, QuickSight</td></tr>
+            <tr><td>IaC</td><td>Terraform</td><td>Infrastructure reproductible</td><td>Standard, multi-cloud, state</td><td>CDK, Pulumi</td></tr>
+            <tr><td>CI/CD</td><td>GitHub Actions</td><td>Tests, plan, deploy</td><td>Intégré au repo, OIDC</td><td>GitLab CI, Jenkins</td></tr>
+            <tr><td>Monitoring</td><td>CloudWatch + Budgets</td><td>Logs, métriques, coût</td><td>Natif AWS</td><td>Grafana, Datadog</td></tr>
+            <tr><td>Sécurité</td><td>IAM + KMS + Lake Formation</td><td>Accès, chiffrement, gouvernance</td><td>Natif AWS, least privilege</td><td>Vault, Ranger</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fiches outils</h3>
+      <div class="tool-grid">
+        <div class="tool"><b>Amazon S3</b><small>Stockage objet du lakehouse. Versioning, chiffrement SSE-KMS, lifecycle policies, block public access. Chaque couche a un préfixe et une politique de rétention.</small></div>
+        <div class="tool"><b>Apache Spark</b><small>Moteur distribué pour Bronze → Silver et les agrégations lourdes. PySpark, Spark SQL, partitionnement, broadcast join, AQE.</small></div>
+        <div class="tool"><b>DuckDB (gratuit)</b><small>Base analytique in-process : lit du Parquet sur disque ou sur MinIO, du laptop au CI. Zéro serveur, zéro facture — c'est le moteur SQL de la démo locale.</small></div>
+        <div class="tool"><b>Amazon Athena <span class="small">(cible)</span></b><small>Équivalent serverless de DuckDB en cloud. Paiement au TB scanné : partitionnement et Parquet critiques pour le coût.</small></div>
+        <div class="tool"><b>dbt-duckdb / dbt-athena</b><small>Transformations SQL versionnées, tests, documentation et lineage, dans Git. Le même projet dbt tourne en local (DuckDB) et en prod (Athena) : seul <code>profiles.yml</code> change.</small></div>
+        <div class="tool"><b>Terraform</b><small>Provisionne S3, IAM, Glue, Athena, EMR Serverless et les budgets. State distant S3 + verrou DynamoDB.</small></div>
+        <div class="tool"><b>Apache Superset</b><small>Dashboards et exploration SQL. Connexion Athena via PyAthena. 5 dashboards maximum pour rester lisible.</small></div>
+      </div>
+
+      <h3>Pourquoi pas (pour le MVP)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Outil</th><th>Raison de ne pas le choisir maintenant</th><th>Quand l'ajouter</th></tr></thead>
+          <tbody>
+            <tr><td>Redshift</td><td>Coût minimum et cluster à gérer pour des requêtes sporadiques</td><td>Si concurrence forte ou SLA &lt; 1 s</td></tr>
+            <tr><td>Snowflake</td><td>Excellent mais trial limité, coût moins prévisible</td><td>Si l'entreprise l'utilise déjà</td></tr>
+            <tr><td>Databricks</td><td>Puissant mais coût et complexité pour un projet étudiant</td><td>Si le PFE se fait chez un client Databricks</td></tr>
+            <tr><td>EMR on EC2</td><td>Gestion de cluster, coût à l'heure même inactif</td><td>Si besoin de tuning fin ou de libraries custom</td></tr>
+            <tr><td>Kafka</td><td>Le batch couvre 90 % des besoins ; le streaming est une variante</td><td>Phase 2, pour les GPS temps réel</td></tr>
+            <tr><td>Delta / Iceberg</td><td>Parquet suffit pour un lakehouse batch</td><td>Si upserts, time travel ou ACID deviennent nécessaires</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 9. INGESTION ===================== -->
+    <section class="card" id="ingestion">
+      <h2>9. Ingestion</h2>
+      <p class="sub">Télécharger, vérifier, uploader — de façon idempotente et traçable.</p>
+
+      <h3>Étapes</h3>
+      <div class="steps">
+        <div class="step"><b>1. Discover</b><p>Construire l'URL du fichier du mois à partir d'un calendrier ou d'une API.</p></div>
+        <div class="step"><b>2. Download</b><p>Télécharger en streaming, avec timeout et retry/backoff.</p></div>
+        <div class="step"><b>3. Checksum</b><p>Calculer SHA256 et comparer au manifest si disponible.</p></div>
+        <div class="step"><b>4. Validate</b><p>Vérifier la taille, l'extension et le nombre de lignes attendu.</p></div>
+        <div class="step"><b>5. Upload</b><p>Écrire dans <code>raw/</code> avec une clé déterministe.</p></div>
+        <div class="step"><b>6. Manifest</b><p>Enregistrer source, date, checksum, statut dans un fichier JSON.</p></div>
+      </div>
+
+      <h3>Convention de chemin</h3>
+      <pre class="code"><code>s3://mobility-lakehouse-&lt;env&gt;/raw/
+  source=tlc/
+    dataset=yellow/
+      year=2024/month=01/
+        yellow_tripdata_2024-01.parquet
+        _manifest.json
+  source=weather/
+    year=2024/month=01/
+      weather_2024-01.json</code></pre>
+
+      <h3>Exemple Python idempotent</h3>
+      <pre class="code"><code>import hashlib, json, os
+import boto3, requests
+
+S3 = boto3.client("s3")
+BUCKET = os.environ["LAKEHOUSE_BUCKET"]
+
+def sha256_file(path: str) -&gt; str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def upload_if_absent(local_path: str, key: str) -&gt; dict:
+    checksum = sha256_file(local_path)
+    try:
+        head = S3.head_object(Bucket=BUCKET, Key=key)
+        if head["Metadata"].get("sha256") == checksum:
+            return {"status": "skipped", "key": key, "sha256": checksum}
+    except S3.exceptions.ClientError:
+        pass
+
+    S3.upload_file(
+        local_path, BUCKET, key,
+        ExtraArgs={"Metadata": {"sha256": checksum}}
+    )
+    return {"status": "uploaded", "key": key, "sha256": checksum}
+
+def write_manifest(key: str, payload: dict) -&gt; None:
+    S3.put_object(
+        Bucket=BUCKET, Key=key,
+        Body=json.dumps(payload, indent=2).encode("utf-8"),
+        ContentType="application/json"
+    )</code></pre>
+
+      <h3>Manifest</h3>
+      <pre class="code"><code>{
+  "source": "tlc",
+  "dataset": "yellow",
+  "year": 2024,
+  "month": 1,
+  "file": "yellow_tripdata_2024-01.parquet",
+  "sha256": "9f2c...",
+  "bytes": 48213312,
+  "rows": 3066766,
+  "ingested_at": "2024-02-05T10:12:00Z",
+  "status": "success"
+}</code></pre>
+
+      <h3>Règles d'idempotence</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Règle</th><th>Pourquoi</th><th>Implémentation</th></tr></thead>
+          <tbody>
+            <tr><td>Clé déterministe</td><td>Rejouer ne crée pas de doublon</td><td><code>source/year/month/file</code></td></tr>
+            <tr><td>Checksum</td><td>Détecter un fichier corrompu ou différent</td><td>SHA256 dans les métadonnées S3</td></tr>
+            <tr><td>Skip si identique</td><td>Éviter les uploads inutiles</td><td><code>head_object</code> + comparaison</td></tr>
+            <tr><td>Overwrite de partition</td><td>Rejouer une date donne le même résultat</td><td>Écriture Spark en <code>overwrite</code> sur la partition</td></tr>
+            <tr><td>Manifest</td><td>Audit et reprise</td><td>JSON par source/mois</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Variante streaming</h3>
+      <p>Pour les GPS bus ou les événements de trajets :</p>
+      <ul>
+        <li>Producteur Python → Kinesis Data Streams ou MSK.</li>
+        <li>Spark Structured Streaming lit le flux, applique un watermark de 10 minutes et écrit dans Delta/Iceberg.</li>
+        <li>Checkpoint dans S3 pour l'exactly-once.</li>
+        <li>Table de quarantaine pour les événements tardifs ou invalides.</li>
+      </ul>
+      <div class="callout warn">
+        <p><b>Ne pas commencer par le streaming.</b> Le batch est plus simple, moins cher et couvre la majorité des questions métier. Le streaming est une phase 2 qui doit être justifiée par un besoin de latence.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 10. SPARK ===================== -->
+    <section class="card" id="spark">
+      <h2>10. Transformation Spark</h2>
+      <p class="sub">Bronze → Silver : nettoyer, typer, dédupliquer, enrichir. Le cœur du travail data engineering.</p>
+
+      <h3>Règles Bronze → Silver</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Étape</th><th>Règle</th><th>Action si invalide</th></tr></thead>
+          <tbody>
+            <tr><td>Typage</td><td>Caster timestamps, decimals, ints selon un schéma explicite</td><td>Quarantaine</td></tr>
+            <tr><td>Filtrage</td><td><code>duration_min &gt; 0</code>, <code>distance_km &gt;= 0</code>, <code>fare_amount &gt;= 0</code></td><td>Quarantaine</td></tr>
+            <tr><td>Chronologie</td><td><code>dropoff_ts &gt;= pickup_ts</code></td><td>Quarantaine</td></tr>
+            <tr><td>Déduplication</td><td><code>row_number() over (partition by trip_id order by _ingested_at desc) = 1</code></td><td>Garder la dernière version</td></tr>
+            <tr><td>Zones</td><td>Jointure sur <code>PULocationID</code> / <code>DOLocationID</code></td><td>Zone "Unknown" + flag</td></tr>
+            <tr><td>Météo</td><td>Jointure sur la date du trajet</td><td>Null + flag <code>weather_missing</code></td></tr>
+            <tr><td>Dérivées</td><td><code>duration_min</code>, <code>speed_kmh</code>, <code>co2_kg</code>, <code>hour</code>, <code>is_weekend</code></td><td>Recalcul</td></tr>
+            <tr><td>Qualité</td><td>Contrôles de volume, nulls, relations</td><td>Bloquer la publication Gold</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Exemple PySpark</h3>
+      <pre class="code"><code>from pyspark.sql import SparkSession, functions as F
+
+spark = (SparkSession.builder
+         .appName("mobility-bronze-to-silver")
+         .config("spark.sql.adaptive.enabled", "true")
+         .config("spark.sql.shuffle.partitions", "200")
+         .getOrCreate())
+
+raw = spark.read.parquet("s3://mobility-lakehouse-dev/bronze/source=tlc/")
+
+clean = (raw
+    .withColumn("pickup_ts", F.to_timestamp("tpep_pickup_datetime"))
+    .withColumn("dropoff_ts", F.to_timestamp("tpep_dropoff_datetime"))
+    .withColumn("duration_min",
+                (F.unix_timestamp("dropoff_ts") - F.unix_timestamp("pickup_ts")) / 60.0)
+    .filter(F.col("duration_min") &gt; 0)
+    .filter(F.col("trip_distance") &gt;= 0)
+    .filter(F.col("fare_amount") &gt;= 0)
+    .filter(F.col("dropoff_ts") &gt;= F.col("pickup_ts"))
+    .withColumn("trip_date", F.to_date("pickup_ts"))
+    .withColumn("hour", F.hour("pickup_ts"))
+    .withColumn("is_weekend", F.dayofweek("trip_date").isin([1, 7]))
+    .withColumn("speed_kmh",
+                F.when(F.col("duration_min") &gt; 0,
+                       F.col("trip_distance") * 1.60934 / (F.col("duration_min") / 60.0))))
+
+zones = spark.read.parquet("s3://mobility-lakehouse-dev/bronze/source=zone_lookup/")
+clean = (clean
+    .join(F.broadcast(zones.withColumnRenamed("LocationID", "PULocationID")
+                           .withColumnRenamed("Borough", "pickup_borough")
+                           .withColumnRenamed("Zone", "pickup_zone")),
+          on="PULocationID", how="left")
+    .join(F.broadcast(zones.withColumnRenamed("LocationID", "DOLocationID")
+                           .withColumnRenamed("Borough", "dropoff_borough")
+                           .withColumnRenamed("Zone", "dropoff_zone")),
+          on="DOLocationID", how="left"))
+
+clean.write.mode("overwrite") \
+     .partitionBy("trip_date") \
+     .option("maxRecordsPerFile", 500000) \
+     .parquet("s3://mobility-lakehouse-dev/silver/trips/")</code></pre>
+
+      <h3>Optimisations Spark</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Problème</th><th>Solution</th><th>Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><td>Shuffle trop gros</td><td>Filtrer tôt, colonnes utiles seulement, <code>broadcast</code> des petites dimensions</td><td>Réduire le transfert réseau</td></tr>
+            <tr><td>Data skew</td><td>AQE, salting, séparation des clés chaudes</td><td>Éviter les tâches infinies</td></tr>
+            <tr><td>Petits fichiers</td><td><code>maxRecordsPerFile</code>, <code>coalesce</code>, compaction</td><td>Accélérer Athena et réduire les métadonnées</td></tr>
+            <tr><td>Scan inutile</td><td>Partition pruning, projection, filtre sur <code>trip_date</code></td><td>Réduire les bytes scannés</td></tr>
+            <tr><td>Mémoire insuffisante</td><td>Éviter <code>collect()</code>, augmenter le parallélisme, <code>MEMORY_AND_DISK</code></td><td>Éviter les OOM</td></tr>
+            <tr><td>Jointure lente</td><td>Broadcast join si &lt; 10 Mo, sinon tri-merge</td><td>Éviter le shuffle de la petite table</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Silver → Gold</h3>
+      <p>Les agrégats Gold sont construits avec dbt-athena (SQL) plutôt qu'avec Spark, pour garder la logique métier versionnée et testable.</p>
+      <pre class="code"><code>-- gold/agg_demand_hourly.sql
+select
+    trip_date,
+    hour,
+    pickup_zone_id,
+    count(*) as trip_count,
+    round(avg(fare_amount), 2) as avg_fare,
+    round(avg(duration_min), 2) as avg_duration_min,
+    round(count(*) * 1.0 / avg(count(*)) over (partition by pickup_zone_id), 2) as demand_index
+from {{ ref('fact_trips') }}
+group by 1, 2, 3</code></pre>
+
+      <div class="callout">
+        <p><b>Règle d'or :</b> Spark pour le nettoyage et les gros volumes ; dbt pour la logique métier, les tests et la documentation. Ne pas mettre de SQL métier complexe dans un job Spark si dbt peut le faire.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 11. DBT ===================== -->
+    <section class="card" id="dbt">
+      <h2>11. Modélisation dbt</h2>
+      <p class="sub">Des modèles SQL versionnés, testés et documentés, du staging aux marts.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  S1["stg_tlc__trips"] --> I1["int_trips_enriched"]
+  S2["stg_zones"] --> I1
+  S3["stg_weather"] --> I1
+  I1 --> F["fact_trips"]
+  S2 --> DZ["dim_zone"]
+  S3 --> DW["dim_weather"]
+  F --> A1["agg_demand_hourly"]
+  F --> A2["agg_congestion"]
+  F --> A3["agg_co2"]
+  DZ --> A1
+  DZ --> A2
+  DZ --> A3
+        </pre>
+        <div class="caption">Figure 5 — DAG dbt : staging → intermediate → marts.</div>
+      </div>
+
+      <h3>Modèles</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Modèle</th><th>Couche</th><th>Matérialisation</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>stg_tlc__trips</code></td><td>Staging</td><td>View</td><td>Renommage, typage, nettoyage de base</td></tr>
+            <tr><td><code>stg_zones</code></td><td>Staging</td><td>View</td><td>Référentiel des zones</td></tr>
+            <tr><td><code>stg_weather</code></td><td>Staging</td><td>View</td><td>Météo nettoyée</td></tr>
+            <tr><td><code>int_trips_enriched</code></td><td>Intermediate</td><td>Table</td><td>Jointures zones + météo + dérivées</td></tr>
+            <tr><td><code>fact_trips</code></td><td>Marts</td><td>Incremental</td><td>Table de faits au grain trajet</td></tr>
+            <tr><td><code>dim_zone</code></td><td>Marts</td><td>Table</td><td>Dimension zone</td></tr>
+            <tr><td><code>dim_date</code></td><td>Marts</td><td>Table</td><td>Dimension date</td></tr>
+            <tr><td><code>dim_weather</code></td><td>Marts</td><td>Table</td><td>Dimension météo</td></tr>
+            <tr><td><code>agg_demand_hourly</code></td><td>Marts</td><td>Table</td><td>Demande par heure et zone</td></tr>
+            <tr><td><code>agg_congestion</code></td><td>Marts</td><td>Table</td><td>Vitesse moyenne et congestion</td></tr>
+            <tr><td><code>agg_co2</code></td><td>Marts</td><td>Table</td><td>CO<sub>2</sub> estimé par zone/jour</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Tests dbt</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test</th><th>Modèle</th><th>Règle</th><th>Sévérité</th></tr></thead>
+          <tbody>
+            <tr><td><code>unique</code></td><td><code>fact_trips</code></td><td><code>trip_id</code> unique</td><td>Error</td></tr>
+            <tr><td><code>not_null</code></td><td><code>fact_trips</code></td><td><code>trip_id</code>, <code>trip_date</code>, <code>pickup_zone_id</code></td><td>Error</td></tr>
+            <tr><td><code>relationships</code></td><td><code>fact_trips</code></td><td><code>pickup_zone_id</code> → <code>dim_zone</code></td><td>Error</td></tr>
+            <tr><td><code>accepted_values</code></td><td><code>fact_trips</code></td><td><code>passenger_count</code> entre 0 et 8</td><td>Warn</td></tr>
+            <tr><td><code>not_null</code></td><td><code>dim_zone</code></td><td><code>zone_id</code>, <code>borough</code></td><td>Error</td></tr>
+            <tr><td><code>unique</code></td><td><code>dim_date</code></td><td><code>date_id</code> unique</td><td>Error</td></tr>
+            <tr><td><code>freshness</code></td><td><code>fact_trips</code></td><td>&lt; 24 h</td><td>Warn</td></tr>
+            <tr><td>Custom</td><td><code>fact_trips</code></td><td>Volume dans ±20 % de la moyenne 7 jours</td><td>Warn</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Structure du projet</h3>
+      <pre class="code"><code>dbt/
+├── dbt_project.yml
+├── profiles.yml
+├── models/
+│   ├── staging/
+│   │   ├── _sources.yml
+│   │   ├── stg_tlc__trips.sql
+│   │   ├── stg_zones.sql
+│   │   └── stg_weather.sql
+│   ├── intermediate/
+│   │   └── int_trips_enriched.sql
+│   └── marts/
+│       ├── core/
+│       │   ├── fact_trips.sql
+│       │   ├── dim_zone.sql
+│       │   ├── dim_date.sql
+│       │   └── dim_weather.sql
+│       └── analytics/
+│           ├── agg_demand_hourly.sql
+│           ├── agg_congestion.sql
+│           └── agg_co2.sql
+├── tests/
+│   └── assert_positive_fares.sql
+└── macros/
+    └── cents_to_dollars.sql</code></pre>
+
+      <h3>Configuration dbt-athena</h3>
+      <pre class="code"><code># dbt_project.yml
+name: mobility_lakehouse
+version: "1.0.0"
+profile: mobility_lakehouse
+
+models:
+  mobility_lakehouse:
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: table
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
+      +table_type: iceberg
+      +format: parquet</code></pre>
+
+      <div class="callout">
+        <p><b>Pourquoi dbt ?</b> Parce que la logique métier doit être lisible, testée et versionnée. Un recruteur peut ouvrir un modèle SQL et comprendre la règle en 30 secondes. Un notebook Spark de 300 lignes ne le permet pas.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 12. AIRFLOW ===================== -->
+    <section class="card" id="airflow">
+      <h2>12. Orchestration Airflow</h2>
+      <p class="sub">Un DAG par étape, des dépendances explicites, des retries et du backfill.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  A["check_source"] --> B["ingest_raw"]
+  B --> C["validate_raw"]
+  C --> D["spark_bronze_to_silver"]
+  D --> E["dbt_run_silver"]
+  E --> F["dbt_test_silver"]
+  F -->|OK| G["dbt_run_gold"]
+  F -->|KO| Q["quarantine + alert"]
+  G --> H["dbt_test_gold"]
+  H -->|OK| I["refresh_superset"]
+  H -->|KO| Q
+        </pre>
+        <div class="caption">Figure 6 — DAG principal : ingestion, transformation, tests, publication.</div>
+      </div>
+
+      <h3>DAGs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DAG</th><th>Fréquence</th><th>Rôle</th><th>Retries</th><th>SLA</th></tr></thead>
+          <tbody>
+            <tr><td><code>mobility_daily</code></td><td>Quotidien 02:00 UTC</td><td>Pipeline complet</td><td>3</td><td>4 h</td></tr>
+            <tr><td><code>mobility_monthly</code></td><td>Mensuel</td><td>Nouveau fichier TLC</td><td>2</td><td>24 h</td></tr>
+            <tr><td><code>mobility_backfill</code></td><td>Manuel</td><td>Rejouer une plage de dates</td><td>0</td><td>—</td></tr>
+            <tr><td><code>mobility_quality</code></td><td>Quotidien 06:00</td><td>Contrôles Great Expectations</td><td>2</td><td>1 h</td></tr>
+            <tr><td><code>mobility_compaction</code></td><td>Hebdomadaire</td><td>Compacter les petits fichiers</td><td>1</td><td>2 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Exemple de DAG</h3>
+      <pre class="code"><code>from datetime import datetime, timedelta
+from airflow import DAG
+from airflow.providers.amazon.aws.operators.emr import EmrServerlessStartJobOperator
+from airflow.providers.amazon.aws.operators.athena import AthenaOperator
+from airflow.operators.bash import BashOperator
+
+default_args = {
+    "owner": "data-eng",
+    "retries": 3,
+    "retry_delay": timedelta(minutes=5),
+    "email_on_failure": True,
+}
+
+with DAG(
+    dag_id="mobility_daily",
+    start_date=datetime(2026, 12, 1),
+    schedule="0 2 * * *",
+    catchup=False,
+    default_args=default_args,
+    tags=["mobility", "lakehouse"],
+) as dag:
+
+    ingest = BashOperator(
+        task_id="ingest_raw",
+        bash_command="python -m src.ingest.tlc --date {{ ds }}",
+    )
+
+    bronze_to_silver = EmrServerlessStartJobOperator(
+        task_id="spark_bronze_to_silver",
+        application_id="{{ var.value.emr_app_id }}",
+        execution_role_arn="{{ var.value.emr_role_arn }}",
+        job_driver={...},
+        configuration_overrides={...},
+    )
+
+    dbt_run = BashOperator(
+        task_id="dbt_run",
+        bash_command="cd /opt/dbt && dbt run --select silver+ --target prod",
+    )
+
+    dbt_test = BashOperator(
+        task_id="dbt_test",
+        bash_command="cd /opt/dbt && dbt test --select silver+ --target prod",
+    )
+
+    refresh_bi = AthenaOperator(
+        task_id="refresh_superset_dataset",
+        query="REFRESH MATERIALIZED VIEW gold.agg_demand_hourly",
+        database="gold",
+        output_location="s3://mobility-lakehouse-dev/athena-results/",
+    )
+
+    ingest >> bronze_to_silver >> dbt_run >> dbt_test >> refresh_bi</code></pre>
+
+      <h3>Bonnes pratiques</h3>
+      <ul>
+        <li><b>Idempotence :</b> chaque tâche peut être rejouée sans doubler les données.</li>
+        <li><b>Pas de logique métier dans le DAG :</b> le DAG orchestre, le code vit dans <code>src/</code> et <code>dbt/</code>.</li>
+        <li><b>Retries :</b> 3 tentatives avec backoff pour les erreurs transitoires (API, réseau).</li>
+        <li><b>Alerting :</b> Slack/Teams + email sur échec critique.</li>
+        <li><b>Backfill :</b> <code>airflow dags backfill</code> sur une plage de dates, avec limite de concurrence.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 13. QUALITÉ ===================== -->
+    <section class="card" id="qualite">
+      <h2>13. Qualité des données</h2>
+      <p class="sub">Détecter les problèmes avant les dashboards, pas après.</p>
+
+      <h3>Les 6 dimensions</h3>
+      <div class="tool-grid">
+        <div class="tool"><b>Complétude</b><small>Les champs critiques sont-ils remplis ?</small></div>
+        <div class="tool"><b>Unicité</b><small>Une ligne par trajet, pas de doublons.</small></div>
+        <div class="tool"><b>Validité</b><small>Les valeurs respectent les règles métier.</small></div>
+        <div class="tool"><b>Fraîcheur</b><small>Les données ont moins de 24 h.</small></div>
+        <div class="tool"><b>Cohérence</b><small>Les relations entre tables sont valides.</small></div>
+        <div class="tool"><b>Exactitude</b><small>Les agrégats correspondent aux sources.</small></div>
+      </div>
+
+      <h3>Contrôles clés</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Contrôle</th><th>Table</th><th>Règle</th><th>Sévérité</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Unicité</td><td><code>fact_trips</code></td><td><code>trip_id</code> unique</td><td>P1</td><td>Bloquer Gold</td></tr>
+            <tr><td>2</td><td>Complétude</td><td><code>fact_trips</code></td><td><code>trip_date</code> non nul</td><td>P1</td><td>Bloquer Gold</td></tr>
+            <tr><td>3</td><td>Chronologie</td><td><code>fact_trips</code></td><td><code>dropoff_ts &gt;= pickup_ts</code></td><td>P1</td><td>Quarantaine</td></tr>
+            <tr><td>4</td><td>Validité</td><td><code>fact_trips</code></td><td><code>fare_amount &gt;= 0</code></td><td>P1</td><td>Quarantaine</td></tr>
+            <tr><td>5</td><td>Validité</td><td><code>fact_trips</code></td><td><code>duration_min &lt; 1440</code></td><td>P2</td><td>Quarantaine</td></tr>
+            <tr><td>6</td><td>Relation</td><td><code>fact_trips</code></td><td><code>pickup_zone_id</code> existe</td><td>P1</td><td>Flag + alerte</td></tr>
+            <tr><td>7</td><td>Relation</td><td><code>fact_trips</code></td><td><code>dropoff_zone_id</code> existe</td><td>P1</td><td>Flag + alerte</td></tr>
+            <tr><td>8</td><td>Fraîcheur</td><td><code>fact_trips</code></td><td>&lt; 24 h</td><td>P1</td><td>Alerte</td></tr>
+            <tr><td>9</td><td>Volume</td><td><code>fact_trips</code></td><td>±20 % de la moyenne 7 jours</td><td>P2</td><td>Alerte</td></tr>
+            <tr><td>10</td><td>Schéma</td><td><code>fact_trips</code></td><td>Colonnes attendues présentes</td><td>P1</td><td>Bloquer</td></tr>
+            <tr><td>11</td><td>Valeurs</td><td><code>fact_trips</code></td><td><code>passenger_count</code> entre 0 et 8</td><td>P3</td><td>Flag</td></tr>
+            <tr><td>12</td><td>Cohérence</td><td><code>agg_demand_hourly</code></td><td>Somme = count de <code>fact_trips</code></td><td>P1</td><td>Bloquer</td></tr>
+            <tr><td>13</td><td>Doublons</td><td><code>dim_zone</code></td><td><code>zone_id</code> unique</td><td>P1</td><td>Bloquer</td></tr>
+            <tr><td>14</td><td>Complétude</td><td><code>dim_weather</code></td><td>Taux de null &lt; 5 %</td><td>P2</td><td>Alerte</td></tr>
+            <tr><td>15</td><td>Exactitude</td><td><code>agg_co2</code></td><td><code>co2_kg &gt;= 0</code></td><td>P2</td><td>Quarantaine</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Flux de quarantaine</h3>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  D["Données Silver"] --> C{"Contrôle qualité"}
+  C -->|OK| G["Publication Gold"]
+  C -->|KO| Q["Table quarantaine"]
+  Q --> A["Alerte Slack/Email"]
+  Q --> R["Runbook + correction"]
+  R --> D
+        </pre>
+        <div class="caption">Figure 7 — Les lignes invalides ne bloquent pas tout : elles vont en quarantaine et déclenchent une alerte.</div>
+      </div>
+
+      <h3>Data contract</h3>
+      <pre class="code"><code># contracts/tlc_trips.yml
+name: tlc_trips
+owner: data-eng
+sla:
+  freshness: 24h
+  availability: "99.5%"
+schema:
+  trip_id:
+    type: bigint
+    nullable: false
+    unique: true
+  trip_date:
+    type: date
+    nullable: false
+  fare_amount:
+    type: decimal
+    nullable: false
+    min: 0
+  pickup_zone_id:
+    type: int
+    nullable: false
+    references: dim_zone.zone_id
+quality:
+  volume:
+    min_rows_per_day: 50000
+    max_deviation_pct: 20
+  quarantine:
+    max_rate_pct: 1.0</code></pre>
+
+      <h3>Alerting</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sévérité</th><th>Exemple</th><th>Canal</th><th>Délai</th></tr></thead>
+          <tbody>
+            <tr><td>P1</td><td>Table Gold vide, doublons massifs, freshness &gt; 26 h</td><td>Slack + email + téléphone</td><td>Immédiat</td></tr>
+            <tr><td>P2</td><td>Volume anormal, nulls &gt; 5 %, quarantaine &gt; 1 %</td><td>Slack + email</td><td>&lt; 15 min</td></tr>
+            <tr><td>P3</td><td>Valeurs aberrantes non critiques</td><td>Slack</td><td>&lt; 1 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 14. GOUVERNANCE ===================== -->
+    <section class="card" id="gouvernance">
+      <h2>14. Catalogue &amp; gouvernance</h2>
+      <p class="sub">Savoir ce que contient le lakehouse, qui en est responsable et d'où vient chaque chiffre.</p>
+
+      <h3>Bases Glue</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Base</th><th>Contenu</th><th>Accès</th></tr></thead>
+          <tbody>
+            <tr><td><code>mobility_raw</code></td><td>Fichiers bruts, manifest</td><td>Ingestion + admins</td></tr>
+            <tr><td><code>mobility_bronze</code></td><td>Parquet brut typé</td><td>Data engineers</td></tr>
+            <tr><td><code>mobility_silver</code></td><td>Trajets nettoyés, zones, météo</td><td>Data engineers + analystes</td></tr>
+            <tr><td><code>mobility_gold</code></td><td>Faits, dimensions, agrégats</td><td>Analystes + BI</td></tr>
+            <tr><td><code>mobility_ops</code></td><td>Runs, qualité, coût</td><td>Data engineers</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Tags et classification</h3>
+      <ul>
+        <li><b>Domain :</b> mobility, finance, weather.</li>
+        <li><b>Owner :</b> data-eng, analytics, bi.</li>
+        <li><b>Classification :</b> public, internal, confidential, PII.</li>
+        <li><b>Retention :</b> 2 ans raw/silver, 3 ans gold.</li>
+        <li><b>Quality tier :</b> critical, standard, experimental.</li>
+      </ul>
+
+      <h3>Lineage</h3>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  SRC["TLC + météo"] --> RAW["raw.tlc_trips"]
+  RAW --> BRZ["bronze.tlc_trips"]
+  BRZ --> SLV["silver.trips_clean"]
+  SLV --> F["gold.fact_trips"]
+  SLV --> DZ["gold.dim_zone"]
+  SLV --> DW["gold.dim_weather"]
+  F --> D1["Superset — Demande"]
+  F --> D2["Superset — CO2"]
+  F --> D3["Superset — Congestion"]
+        </pre>
+        <div class="caption">Figure 8 — Lineage simplifié : chaque dashboard est traçable jusqu'à la source.</div>
+      </div>
+
+      <h3>Lake Formation (option)</h3>
+      <p>Pour un PFE, Lake Formation est un bonus. Il permet :</p>
+      <ul>
+        <li>Des permissions au niveau colonne (masquer <code>trip_id</code> ou les coordonnées).</li>
+        <li>Des row filters (par borough ou par zone).</li>
+        <li>Une gouvernance centralisée avec Glue.</li>
+      </ul>
+
+      <h3>Rétention</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Couche</th><th>Durée</th><th>Politique S3</th></tr></thead>
+          <tbody>
+            <tr><td>Raw</td><td>2 ans</td><td>Lifecycle → Glacier après 1 an</td></tr>
+            <tr><td>Bronze</td><td>2 ans</td><td>Lifecycle → Glacier après 1 an</td></tr>
+            <tr><td>Silver</td><td>2 ans</td><td>Lifecycle → Intelligent-Tiering</td></tr>
+            <tr><td>Gold</td><td>3 ans</td><td>Standard</td></tr>
+            <tr><td>Quarantaine</td><td>90 jours</td><td>Expiration automatique</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 15. BI ===================== -->
+    <section class="card" id="bi">
+      <h2>15. BI &amp; dashboards</h2>
+      <p class="sub">Cinq dashboards, cinq questions métier, zéro dashboard décoratif.</p>
+
+      <h3>Les 5 dashboards</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dashboard</th><th>Question métier</th><th>Visualisations</th><th>Table source</th></tr></thead>
+          <tbody>
+            <tr><td><b>Demande</b></td><td>Où et quand la demande est-elle la plus forte ?</td><td>Heatmap zone × heure, top 10 zones</td><td><code>agg_demand_hourly</code></td></tr>
+            <tr><td><b>Évolution</b></td><td>Comment la demande évolue-t-elle dans le temps ?</td><td>Courbe journalière, comparaison mensuelle</td><td><code>fact_trips</code></td></tr>
+            <tr><td><b>Congestion</b></td><td>Quelles zones/heures sont les plus congestionnées ?</td><td>Vitesse moyenne, durée par borough</td><td><code>agg_congestion</code></td></tr>
+            <tr><td><b>Météo</b></td><td>Quel est l'impact de la météo ?</td><td>Scatter plot, corrélation, jours de pluie</td><td><code>fact_trips</code>, <code>dim_weather</code></td></tr>
+            <tr><td><b>CO<sub>2</sub></b></td><td>Quelle est l'empreinte carbone estimée ?</td><td>Barres par borough, tendance</td><td><code>agg_co2</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Définitions des KPIs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>KPI</th><th>Définition</th><th>Formule</th><th>Cible</th></tr></thead>
+          <tbody>
+            <tr><td><code>trip_count</code></td><td>Nombre de trajets</td><td><code>count(*)</code></td><td>10 M+</td></tr>
+            <tr><td><code>avg_fare</code></td><td>Prix moyen</td><td><code>avg(fare_amount)</code></td><td>—</td></tr>
+            <tr><td><code>avg_duration</code></td><td>Durée moyenne</td><td><code>avg(duration_min)</code></td><td>—</td></tr>
+            <tr><td><code>avg_speed</code></td><td>Vitesse moyenne</td><td><code>avg(speed_kmh)</code></td><td>—</td></tr>
+            <tr><td><code>demand_index</code></td><td>Intensité relative</td><td><code>trips / avg(trips) over zone</code></td><td>&gt; 1.5 = pic</td></tr>
+            <tr><td><code>co2_kg</code></td><td>Émission estimée</td><td><code>distance_km × facteur</code></td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Exemples SQL</h3>
+      <pre class="code"><code>-- Top 10 zones par demande sur les 30 derniers jours
+select
+    z.zone_name,
+    z.borough,
+    sum(f.trip_count) as trips
+from gold.agg_demand_hourly f
+join gold.dim_zone z on f.pickup_zone_id = z.zone_id
+where f.trip_date &gt;= current_date - interval '30' day
+group by 1, 2
+order by trips desc
+limit 10;
+
+-- Impact de la pluie sur la durée moyenne
+select
+    w.condition,
+    count(*) as trips,
+    round(avg(t.duration_min), 2) as avg_duration
+from gold.fact_trips t
+join gold.dim_weather w on t.trip_date = w.weather_date
+where t.trip_date &gt;= current_date - interval '90' day
+group by 1
+order by trips desc;</code></pre>
+
+      <h3>Connexion Superset → Athena</h3>
+      <ul>
+        <li>Installer <code>PyAthena</code> dans l'image Superset.</li>
+        <li>Créer une connexion SQLAlchemy : <code>awsathena+rest://...</code>.</li>
+        <li>Utiliser un workgroup Athena dédié avec une limite de bytes scannés.</li>
+        <li>Créer des datasets sur les tables Gold, pas sur Silver.</li>
+        <li>Activer le cache des dashboards (1 h).</li>
+      </ul>
+
+      <div class="callout">
+        <p><b>Règle :</b> un dashboard doit répondre à une question métier en moins de 10 secondes. Si une visualisation ne change aucune décision, elle ne va pas dans le dashboard.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 16. TERRAFORM ===================== -->
+    <section class="card" id="terraform">
+      <h2>16. Terraform</h2>
+      <p class="sub">Toute l'infrastructure est décrite dans du code, versionnée et reproductible.</p>
+
+      <h3>Structure du projet</h3>
+      <pre class="code"><code>terraform/
+├── modules/
+│   ├── s3/                 # buckets, encryption, lifecycle
+│   ├── iam/                # rôles et policies
+│   ├── glue/               # databases, crawlers
+│   ├── athena/             # workgroup, results bucket
+│   ├── emr-serverless/     # application, execution role
+│   └── budgets/            # budget + alertes
+├── envs/
+│   ├── dev/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── terraform.tfvars
+│   └── prod/
+│       ├── main.tf
+│       ├── variables.tf
+│       └── terraform.tfvars
+└── backend.tf              # state S3 + verrou DynamoDB</code></pre>
+
+      <h3>Modules</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Module</th><th>Ressources</th><th>Points clés</th></tr></thead>
+          <tbody>
+            <tr><td><code>s3</code></td><td>Buckets raw/bronze/silver/gold/quarantine</td><td>Chiffrement KMS, versioning, block public access, lifecycle</td></tr>
+            <tr><td><code>iam</code></td><td>Rôles ingestion, Spark, analyste, CI/CD</td><td>Least privilege, OIDC GitHub, pas de clés longues</td></tr>
+            <tr><td><code>glue</code></td><td>Databases et crawlers</td><td>Un crawler par couche, schedules</td></tr>
+            <tr><td><code>athena</code></td><td>Workgroup, bucket de résultats</td><td>Limite de bytes scannés par requête</td></tr>
+            <tr><td><code>emr-serverless</code></td><td>Application Spark, rôle d'exécution</td><td>Auto-stop, logs S3, taille max</td></tr>
+            <tr><td><code>budgets</code></td><td>Budget mensuel, alertes</td><td>Seuils 50 %, 80 %, 100 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Exemple Terraform</h3>
+      <pre class="code"><code>resource "aws_s3_bucket" "lakehouse" {
+  bucket = "mobility-lakehouse-${var.env}"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "lakehouse" {
+  bucket = aws_s3_bucket.lakehouse.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "lakehouse" {
+  bucket                  = aws_s3_bucket.lakehouse.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_budgets_budget" "monthly" {
+  name         = "mobility-${var.env}-monthly"
+  budget_type  = "COST"
+  limit_amount = tostring(var.budget_usd)
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator       = "GREATER_THAN"
+    threshold                 = 80
+    threshold_type            = "PERCENTAGE"
+    notification_type         = "ACTUAL"
+    subscriber_email_addresses = [var.alert_email]
+  }
+}</code></pre>
+
+      <h3>State et environnements</h3>
+      <ul>
+        <li>State distant dans S3 : <code>s3://mobility-terraform-state/&lt;env&gt;/terraform.tfstate</code>.</li>
+        <li>Verrou avec DynamoDB : évite les apply concurrents.</li>
+        <li>Un workspace ou un dossier par environnement : <code>dev</code>, <code>prod</code>.</li>
+        <li>Les secrets ne sont jamais dans <code>.tfvars</code> : utiliser Secrets Manager ou des variables CI.</li>
+      </ul>
+
+      <h3>Workflow</h3>
+      <div class="steps">
+        <div class="step"><b>1. Format</b><p><code>terraform fmt -recursive</code></p></div>
+        <div class="step"><b>2. Validate</b><p><code>terraform validate</code></p></div>
+        <div class="step"><b>3. Plan</b><p><code>terraform plan -out=tfplan</code></p></div>
+        <div class="step"><b>4. Review</b><p>Le plan est commenté dans la PR.</p></div>
+        <div class="step"><b>5. Apply</b><p><code>terraform apply tfplan</code> après merge.</p></div>
+        <div class="step"><b>6. Destroy</b><p><code>terraform destroy</code> en fin de démo.</p></div>
+      </div>
+
+      <div class="callout danger">
+        <p><b>Budget :</b> ne jamais lancer <code>terraform apply</code> sans budget alert. Un cluster EMR oublié ou un crawler mal configuré peut coûter plus que prévu. Mettre une limite de bytes scannés sur le workgroup Athena.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 17. CI/CD ===================== -->
+    <section class="card" id="cicd">
+      <h2>17. CI/CD</h2>
+      <p class="sub">Chaque changement passe par les tests, le plan Terraform et un déploiement contrôlé.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  PR["Pull request"] --> L["Lint + tests"]
+  L --> D["dbt compile + test"]
+  D --> T["terraform plan"]
+  T --> R["Review"]
+  R --> M["Merge main"]
+  M --> A["terraform apply"]
+  A --> S["Smoke test Athena"]
+  S --> B["Refresh Superset"]
+        </pre>
+        <div class="caption">Figure 9 — Pipeline CI/CD : de la PR au dashboard.</div>
+      </div>
+
+      <h3>Workflows GitHub Actions</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Workflow</th><th>Déclencheur</th><th>Étapes</th><th>Durée</th></tr></thead>
+          <tbody>
+            <tr><td><code>ci.yml</code></td><td>PR</td><td>Ruff, pytest, dbt compile, dbt test, terraform fmt/validate/plan</td><td>5–8 min</td></tr>
+            <tr><td><code>deploy.yml</code></td><td>Merge main</td><td>Terraform apply, upload artefacts, smoke test</td><td>8–12 min</td></tr>
+            <tr><td><code>nightly.yml</code></td><td>Cron 03:00</td><td>dbt test complet, contrôle de coût, rapport qualité</td><td>10 min</td></tr>
+            <tr><td><code>destroy.yml</code></td><td>Manuel</td><td>Terraform destroy sur dev</td><td>5 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sécurité CI/CD</h3>
+      <ul>
+        <li><b>OIDC GitHub → AWS :</b> pas de clés d'accès stockées dans GitHub.</li>
+        <li><b>Rôle CI dédié :</b> permissions limitées à <code>terraform apply</code> et aux uploads S3.</li>
+        <li><b>Environnements GitHub :</b> <code>dev</code> automatique, <code>prod</code> avec approbation manuelle.</li>
+        <li><b>Secrets :</b> jamais dans le repo ; utiliser GitHub Secrets ou Secrets Manager.</li>
+        <li><b>Artifacts :</b> conserver les plans Terraform et les rapports de tests.</li>
+      </ul>
+
+      <h3>Rollback</h3>
+      <ul>
+        <li><b>Infrastructure :</b> revenir au commit précédent et <code>terraform apply</code>.</li>
+        <li><b>Données :</b> rejouer la partition depuis le raw (idempotent).</li>
+        <li><b>dbt :</b> <code>dbt run --select model --full-refresh</code> ou revenir au tag précédent.</li>
+        <li><b>Dashboards :</b> Superset garde l'historique des versions de datasets.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 18. OBSERVABILITÉ & COÛTS ===================== -->
+    <section class="card" id="observabilite">
+      <h2>18. Observabilité &amp; coûts</h2>
+      <p class="sub">Un pipeline qu'on ne mesure pas est un pipeline qu'on ne contrôle pas.</p>
+
+      <h3>Métriques à collecter</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Métrique</th><th>Source</th><th>Cible</th><th>Alerte</th></tr></thead>
+          <tbody>
+            <tr><td>Succès du DAG</td><td>Airflow</td><td>&gt; 99 %</td><td>&lt; 95 % sur 7 jours</td></tr>
+            <tr><td>Durée du pipeline</td><td>Airflow</td><td>&lt; 45 min</td><td>&gt; 60 min</td></tr>
+            <tr><td>Fraîcheur Gold</td><td><code>ops.pipeline_runs</code></td><td>&lt; 24 h</td><td>&gt; 26 h</td></tr>
+            <tr><td>Lignes lues/écrites</td><td>Spark</td><td>—</td><td>±30 % vs J-7</td></tr>
+            <tr><td>Bytes scannés Athena</td><td>Athena</td><td>&lt; 10 GB/requête</td><td>&gt; 50 GB</td></tr>
+            <tr><td>Coût cloud</td><td>Budgets (si portage AWS)</td><td><b>0 $</b></td><td>Dès 1 $</td></tr>
+            <tr><td>Taux de quarantaine</td><td>Qualité</td><td>&lt; 1 %</td><td>&gt; 2 %</td></tr>
+            <tr><td>Échecs de tests dbt</td><td>dbt</td><td>0</td><td>&gt; 0 sur P1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  AF["Airflow"] --> OPS["ops.pipeline_runs"]
+  SP["Spark"] --> OPS
+  DBT["dbt"] --> OPS
+  OPS --> CW["CloudWatch"]
+  OPS --> GF["Grafana"]
+  CW --> AL["Alertes Slack/Email"]
+  BG["AWS Budgets"] --> AL
+        </pre>
+        <div class="caption">Figure 10 — Observabilité : les métriques de pipeline remontent dans CloudWatch et Grafana.</div>
+      </div>
+
+      <h3>Estimation de coût</h3>
+      <div class="callout free">
+        <p><b>Rappel du mode par défaut (§21) :</b> dans la pile locale gratuite (MinIO + DuckDB + dbt + Superset + Airflow en Docker), cette table vaut <b>0 $</b> — aucun service AWS n'est facturé. Le tableau ci-dessous ne sert que si vous portez le projet sur AWS, pour comparer et démontrer une maîtrise du coût.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service</th><th>Hypothèse</th><th>Coût estimé / mois</th></tr></thead>
+          <tbody>
+            <tr><td>S3</td><td>100 GB standard + requêtes</td><td>~3 $</td></tr>
+            <tr><td>Athena</td><td>100 requêtes × 10 GB scannés = 1 TB</td><td>~5 $</td></tr>
+            <tr><td>Glue Crawler</td><td>10 runs × 10 min × 2 DPU</td><td>~1,50 $</td></tr>
+            <tr><td>EMR Serverless</td><td>10 jobs × 10 min × 4 vCPU</td><td>~0,50 $</td></tr>
+            <tr><td>CloudWatch</td><td>Logs + métriques</td><td>~1 $</td></tr>
+            <tr><td>Data transfer</td><td>Faible</td><td>~0,50 $</td></tr>
+            <tr><td><b>Total (si portage AWS)</b></td><td>—</td><td><b>~11–15 $</b></td></tr>
+            <tr><td><b>Total (pile locale gratuite)</b></td><td>Laptop + open source</td><td><b>0 $</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Optimisations</h3>
+      <ul>
+        <li><b>Partitionner</b> par date et filtrer dans les requêtes.</li>
+        <li><b>Compresser</b> en Parquet + Snappy/Zstd.</li>
+        <li><b>Éviter <code>SELECT *</code></b> : projeter uniquement les colonnes utiles.</li>
+        <li><b>Limiter Athena</b> : workgroup avec limite de bytes par requête.</li>
+        <li><b>Lifecycle S3</b> : Glacier après 1 an, expiration de la quarantaine.</li>
+        <li><b>Auto-stop</b> EMR Serverless, pas de cluster permanent.</li>
+        <li><b>Détruire</b> l'environnement de démo après la présentation.</li>
+      </ul>
+
+      <div class="callout success">
+        <p><b>Objectif :</b> pouvoir montrer un dashboard de coût ligne par ligne et expliquer pourquoi chaque dollar est dépensé. C'est une compétence rare chez les juniors.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 19. SÉCURITÉ ===================== -->
+    <section class="card" id="securite">
+      <h2>19. Sécurité</h2>
+      <p class="sub">Moindre privilège, chiffrement, audit — même pour un projet étudiant.</p>
+
+      <h3>Rôles IAM</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rôle</th><th>Usage</th><th>Permissions</th></tr></thead>
+          <tbody>
+            <tr><td><code>mobility-ingest</code></td><td>Ingestion Python</td><td>PutObject sur <code>raw/*</code>, GetObject sur <code>raw/*</code></td></tr>
+            <tr><td><code>mobility-spark</code></td><td>EMR Serverless</td><td>Read/write <code>raw/</code>, <code>bronze/</code>, <code>silver/</code>, <code>gold/</code></td></tr>
+            <tr><td><code>mobility-analyst</code></td><td>Athena / Superset</td><td>Select sur <code>gold</code>, pas d'écriture</td></tr>
+            <tr><td><code>mobility-cicd</code></td><td>GitHub Actions</td><td>Terraform apply, upload artefacts</td></tr>
+            <tr><td><code>mobility-admin</code></td><td>Administration</td><td>Accès complet, MFA obligatoire</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Contrôles</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Risque</th><th>Contrôle</th></tr></thead>
+          <tbody>
+            <tr><td>Accès public aux données</td><td>S3 Block Public Access, buckets privés</td></tr>
+            <tr><td>Données au repos</td><td>Chiffrement SSE-KMS</td></tr>
+            <tr><td>Données en transit</td><td>TLS partout, VPC endpoints</td></tr>
+            <tr><td>Clés compromises</td><td>OIDC, pas de clés longues, rotation</td></tr>
+            <tr><td>Accès excessif</td><td>Least privilege, revue des policies</td></tr>
+            <tr><td>PII</td><td>Données publiques/anonymisées, masquage si besoin</td></tr>
+            <tr><td>Audit</td><td>CloudTrail, logs S3, accès Athena</td></tr>
+            <tr><td>Coût malveillant</td><td>Budget, quotas, alarmes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  subgraph Internet["Internet"]
+    API["API météo"]
+  end
+  subgraph AWS["Compte AWS"]
+    S3["S3 chiffré KMS"]
+    IAM["IAM rôles least privilege"]
+    ATH["Athena"]
+    EMR["EMR Serverless"]
+    LF["Lake Formation"]
+  end
+  API -->|HTTPS| S3
+  IAM -.-> S3
+  IAM -.-> ATH
+  IAM -.-> EMR
+  LF -.-> S3
+        </pre>
+        <div class="caption">Figure 11 — Zones de sécurité : accès contrôlé, chiffrement, gouvernance.</div>
+      </div>
+
+      <h3>PII et éthique</h3>
+      <ul>
+        <li>Les données TLC sont publiques et anonymisées ; ne pas ajouter de données personnelles réelles.</li>
+        <li>Si vous ajoutez des données utilisateurs, tokeniser les identifiants et masquer les coordonnées précises.</li>
+        <li>Ne jamais committer de clés API, de credentials ou de données brutes sensibles.</li>
+        <li>Documenter la licence et la provenance de chaque source.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 20. ENVIRONNEMENTS ===================== -->
+    <section class="card" id="env">
+      <h2>20. Environnements</h2>
+      <p class="sub">Dev pour itérer, prod pour démontrer — sans mélanger les données, et sans jamais payer.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Environnement</th><th>Usage</th><th>Données</th><th>Coût cible</th><th>Airflow</th></tr></thead>
+          <tbody>
+            <tr><td><code>dev</code></td><td>Développement, tests</td><td>1 mois TLC, échantillon</td><td><b>0 $</b> (local)</td><td>Airflow local (Docker)</td></tr>
+            <tr><td><code>staging</code></td><td>Validation avant démo</td><td>3 mois TLC</td><td><b>0 $</b> (local CI)</td><td>Airflow local</td></tr>
+            <tr><td><code>prod</code></td><td>Démo finale</td><td>6 mois TLC</td><td><b>0 $</b> — local + démo en ligne gratuite</td><td>Airflow local ou GitHub Actions</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Promotion</h3>
+      <ol>
+        <li>Développer et tester sur <code>dev</code> avec un petit échantillon.</li>
+        <li>Valider les tests dbt et la qualité sur <code>staging</code>.</li>
+        <li>Déployer sur <code>prod</code> via GitHub Actions avec approbation.</li>
+        <li>Comparer les KPIs entre staging et prod (row counts, freshness).</li>
+      </ol>
+
+      <h3>Isolation</h3>
+      <ul>
+        <li>Un bucket S3 par environnement : <code>mobility-lakehouse-dev</code>, <code>mobility-lakehouse-prod</code>.</li>
+        <li>Des rôles IAM distincts, pas de partage de credentials.</li>
+        <li>Des bases Glue distinctes : <code>mobility_dev</code>, <code>mobility_prod</code>.</li>
+        <li>Un workgroup Athena par environnement avec des quotas différents.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 21. MODE 100 % GRATUIT ===================== -->
+    <section class="card" id="gratuit">
+      <h2><span class="chip">Zéro paiement</span> 21. Mode 100 % gratuit</h2>
+      <p class="sub">Comment rendre tout le projet gratuit : aucun abonnement, aucune carte bancaire, aucun essai qui expire — et pourtant un résultat crédible sur le CV.</p>
+
+      <div class="zero-big">
+        <div class="num">0 $</div>
+        <p><b>Le principe :</b> tout le pipeline s'exécute sur votre laptop avec des outils open source, le portefeuille est versionné sur GitHub, et la démo en ligne (facultative) n'utilise que des tiers gratuits <b>sans carte bancaire</b>. Le cloud payant devient une option documentée, jamais une dépendance.</p>
+      </div>
+
+      <h3>Pourquoi c'est possible</h3>
+      <p>Dans ce projet, le coût vient de trois postes : le <b>stockage</b>, le <b>calcul</b> et les <b>services managés</b> (catalogue, orchestration, BI). Les trois ont un équivalent open source qui lit les mêmes formats et exécute le même SQL et le même code PySpark. La seule différence réelle entre « local » et « cloud » est l'<b>échelle et la gestion</b> — pas la logique de données.</p>
+
+      <h3>La pile gratuite : remplacement outil par outil</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Besoin</th><th>Version payante (doc)</th><th>Remplacement 100 % gratuit</th><th>Pourquoi ça marche</th></tr></thead>
+          <tbody>
+            <tr><td>Stockage objet</td><td>S3</td><td><b>MinIO</b> (Docker)</td><td>API compatible S3 : le code <code>boto3</code> / Spark ne change pas, seulement l'endpoint</td></tr>
+            <tr><td>Calcul Spark</td><td>EMR Serverless</td><td><b>PySpark local</b></td><td>Même API DataFrame et SQL ; le cloud n'apporte que l'échelle</td></tr>
+            <tr><td>SQL analytique</td><td>Athena</td><td><b>DuckDB</b></td><td>In-process, lit directement les fichiers Parquet, aucune infrastructure</td></tr>
+            <tr><td>Transformation</td><td>dbt-athena</td><td><b>dbt-duckdb</b></td><td>Même projet dbt (modèles, tests, docs, lineage) : seul l'adaptateur change</td></tr>
+            <tr><td>Catalogue</td><td>Glue Data Catalog</td><td><b>Vues DuckDB + conventions Parquet</b></td><td>Un catalogue managé n'a d'intérêt qu'à plusieurs utilisateurs ; en local, l'arborescence + les vues suffisent</td></tr>
+            <tr><td>Orchestration</td><td>Airflow MWAA</td><td><b>Airflow local</b> (Docker Compose)</td><td>Les DAGs sont identiques ; MWAA ne fait que les héberger</td></tr>
+            <tr><td>BI / dashboards</td><td>Superset managé</td><td><b>Superset OSS</b> (Docker)</td><td>Même produit en local ; connexion DuckDB au lieu d'Athena</td></tr>
+            <tr><td>Terraform state</td><td>S3 + DynamoDB</td><td><b>State local</b> ou <b>LocalStack</b></td><td>Suffisant pour un repo solo ; LocalStack simule aussi S3 / IAM / Glue pour tester</td></tr>
+            <tr><td>CI/CD</td><td>Runner payant</td><td><b>GitHub Actions</b></td><td>Gratuit et sans limite de minutes sur repo public : lint, <code>dbt test</code>, <code>terraform plan</code></td></tr>
+            <tr><td>Monitoring</td><td>CloudWatch + Budgets</td><td><b>Logs locaux + dashboard ops Superset</b></td><td>Les métriques qui comptent (runs, fraîcheur, quarantaine) vivent dans vos propres tables</td></tr>
+            <tr><td>Hébergement doc</td><td>—</td><td><b>GitHub Pages</b></td><td>Ce document, les captures et la vidéo de démo sont publiés gratuitement</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout free">
+        <p><b>Le contrat d'architecture :</b> un seul code, deux profils. <code>profiles.yml</code> dbt bascule DuckDB ↔ Athena ; le client de stockage lit <code>STORAGE_ENDPOINT</code> (MinIO local ou S3) ; le Docker Compose et Terraform partagent les mêmes noms de couches (<code>bronze/</code>, <code>silver/</code>, <code>gold/</code>). C'est exactement ce qu'un recruteur appelle <i>portabilité</i> — et c'est plus convaincant qu'un cluster AWS lancé puis oublié.</p>
+      </div>
+
+      <h3>Le plan en quatre phases (toutes gratuites)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Ce que vous faites</th><th>Coût</th><th>Carte bancaire</th></tr></thead>
+          <tbody>
+            <tr><td><b>A. Laptop</b><br><span class="small">semaines 1–7</span></td><td>Pipeline complet : ingestion → Bronze → Silver → Gold (dbt) → Superset, orchestré par Airflow — le tout en Docker Compose.</td><td><b>0 $</b></td><td>Non</td></tr>
+            <tr><td><b>B. Portfolio</b><br><span class="small">semaine 8</span></td><td>Repo public GitHub + Actions (tests, dbt, terraform plan) + GitHub Pages (ce dossier, captures, vidéo de démo).</td><td><b>0 $</b></td><td>Non</td></tr>
+            <tr><td><b>C. Démo en ligne</b><br><span class="small">option</span></td><td>Charger un extrait (1–3 mois) dans <b>BigQuery Sandbox</b> (1 TiB de requêtes/mois, 10 GiB de stockage, sans carte) et brancher <b>Looker Studio</b> pour un dashboard public.</td><td><b>0 $</b></td><td>Non</td></tr>
+            <tr><td><b>D. Preuve cloud</b><br><span class="small">option</span></td><td>Si (et seulement si) une carte est acceptable : Free Plan AWS 2025 = 100 $ de crédits + jusqu'à 100 $ via des activités, 6 mois sans facturation, puis suspension et <code>terraform destroy</code>.</td><td><b>0 $ pendant 6 mois</b></td><td>Oui (vérification)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <p><b>Les pièges des « gratuits » :</b> le BigQuery Sandbox <b>supprime toutes les tables 60 jours après leur création</b> — rechargez l'extrait avec un script de 2 minutes avant chaque démo. Le free trial Google Cloud classique (300 $) exige une carte et expire en 90 jours : hors plan. Et un compte AWS Free Plan suspendu après 6 mois ne conserve les données que 90 jours avant fermeture définitive : n'y laissez rien d'unique.</p>
+      </div>
+
+      <h3>Checklist anti-facture (à afficher dans le README)</h3>
+      <div class="check-grid">
+        <div class="check"><span class="ok">✔</span><div><b>Aucune carte attachée</b> aux outils de développement : MinIO, DuckDB, dbt, Superset, Airflow — tout est local.</div></div>
+        <div class="check"><span class="ok">✔</span><div><b>Repo public</b> → GitHub Actions gratuit, sans limite de minutes.</div></div>
+        <div class="check"><span class="ok">✔</span><div><b>Extraits de données légers</b> (&lt; 100 Mo) via script de téléchargement ou Git LFS — pas de gros binaires.</div></div>
+        <div class="check"><span class="ok">✔</span><div><b>Aucune clé API commitée</b> : <code>Open-Meteo</code> (gratuit, sans clé) par défaut.</div></div>
+        <div class="check"><span class="ok">✔</span><div><b>Si cloud un jour :</b> budget alert à 1 $, workgroup limité, <code>terraform destroy</code> le jour de la démo.</div></div>
+        <div class="check"><span class="ok">✔</span><div><b>Démo reproductible</b> : <code>git clone</code> → <code>make demo</code> → dashboards, sur n'importe quel laptop en moins d'une heure.</div></div>
+      </div>
+
+      <h3>Ce que vous tapez, concrètement</h3>
+      <pre class="code"><code># 1. Stack complète en local (MinIO, Airflow, Superset, dbt)
+git clone https://github.com/&lt;vous&gt;/cloud-lakehouse-mobility
+cd cloud-lakehouse-mobility
+docker compose up -d
+
+# 2. Ingestion d'un mois de données publiques (TLC) vers MinIO
+make ingest YEAR=2024 MONTH=1
+
+# 3. Spark local : Bronze → Silver (ou DuckDB si moins de 2 Go de RAM libre)
+make silver
+
+# 4. dbt : marts Gold + tests (DuckDB en local, Athena en prod)
+cd dbt && dbt build --target local
+
+# 5. Dashboards
+open http://localhost:8088   # Superset — admin/admin au premier lancement
+
+# Coût cumulé : 0,00 $</code></pre>
+
+      <h3>Le récit pour l'entretien</h3>
+      <div class="callout success">
+        <p><b>Ne cachez pas le « gratuit » : transformez-le en compétence.</b> « J'ai construit le pipeline complet sous contrainte de coût zéro : MinIO pour l'API S3, DuckDB à la place d'Athena, un projet dbt identique en local et en cloud, et du Terraform prêt pour AWS avec un profil séparé et une CI qui fait un <code>terraform plan</code> à chaque PR. Résultat : un projet <b>reproductible sur n'importe quel laptop</b>, sans compte cloud — et démontrable sur AWS en une commande. » C'est précisément ce qu'attend une équipe data qui doit maîtriser ses coûts.</p>
+      </div>
+
+      <p class="small muted">Voir aussi : §25 (développement local-first, avantages et limites) et §26 (équivalents GCP / Azure pour une démo en ligne).</p>
+    </section>
+
+    <!-- ===================== 22. PLAN ===================== -->
+    <section class="card" id="plan">
+      <h2>22. Plan de mise en œuvre</h2>
+      <p class="sub">Huit semaines, 10–12 h/semaine, avec un MVP livrable en quatre semaines.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+gantt
+  title Plan de mise en œuvre — 8 semaines
+  dateFormat YYYY-MM-DD
+  axisFormat %d/%m
+  section Cadrage
+  Audit & cadrage :a1, 2026-12-09, 5d
+  section Socle gratuit
+  Docker + MinIO + dbt + DuckDB :a2, after a1, 7d
+  section Ingestion
+  Ingestion + Bronze :a3, after a2, 7d
+  section Silver
+  Nettoyage + qualité :a4, after a3, 7d
+  section Gold
+  dbt + marts :a5, after a4, 7d
+  section BI
+  Superset + KPIs :a6, after a5, 5d
+  section Industrialisation
+  CI/CD + observabilité :a7, after a6, 5d
+  section Documentation
+  README + démo + CV :a8, after a7, 3d
+        </pre>
+        <div class="caption">Figure 12 — Plan indicatif ; ajuster selon les examens et les contraintes.</div>
+      </div>
+
+      <h3>Phases et livrables</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Semaine</th><th>Activités</th><th>Livrable</th><th>Effort</th></tr></thead>
+          <tbody>
+            <tr><td>0. Cadrage</td><td>1</td><td>Compte AWS, budget, repo, architecture, choix des données</td><td>README + schéma + budget</td><td>6 h</td></tr>
+            <tr><td>1. Socle cloud</td><td>2</td><td>Terraform S3/IAM/Glue/Athena, ingestion raw</td><td><code>terraform apply</code> + 1 mois de données</td><td>12 h</td></tr>
+            <tr><td>2. Bronze/Silver</td><td>3</td><td>Spark nettoyage, dédup, zones, météo, qualité</td><td>Tables Silver + 15 checks</td><td>14 h</td></tr>
+            <tr><td>3. Gold/dbt</td><td>4–5</td><td>Modèles dbt, tests, marts, KPIs</td><td>Tables Gold + 20 tests</td><td>18 h</td></tr>
+            <tr><td>4. BI</td><td>6</td><td>Superset, 5 dashboards, connexion Athena</td><td>Dashboards + captures</td><td>10 h</td></tr>
+            <tr><td>5. Industrialisation</td><td>7</td><td>Airflow, CI/CD, observabilité, coût</td><td>DAGs + CI verte + dashboard coût</td><td>14 h</td></tr>
+            <tr><td>6. Documentation</td><td>8</td><td>README, ADRs, vidéo, CV, pitch</td><td>Démo 3 min + bullets CV</td><td>8 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>MVP en 4 semaines</h3>
+      <ul>
+        <li>Semaine 1 : Terraform + S3 + ingestion 1 mois.</li>
+        <li>Semaine 2 : Spark Bronze → Silver + 10 checks.</li>
+        <li>Semaine 3 : dbt Gold + 3 KPIs.</li>
+        <li>Semaine 4 : Superset + README + démo.</li>
+      </ul>
+
+      <div class="callout warn">
+        <p><b>Ne pas survendre :</b> si le temps manque, livre un MVP batch solide plutôt qu'une architecture streaming à moitié fonctionnelle. Un projet fini et mesuré vaut mieux qu'un projet ambitieux cassé.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 23. KPIs ===================== -->
+    <section class="card" id="kpis">
+      <h2>23. KPIs</h2>
+      <p class="sub">Ce que vous mesurez, comment vous le mesurez, et pourquoi c'est crédible.</p>
+
+      <h3>KPIs techniques</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>KPI</th><th>Définition</th><th>Cible</th><th>Mesure</th></tr></thead>
+          <tbody>
+            <tr><td>Taux de succès pipeline</td><td>Runs réussis / runs planifiés</td><td>&gt; 99 %</td><td>Airflow + <code>ops.pipeline_runs</code></td></tr>
+            <tr><td>Fraîcheur Gold</td><td>Now - max(trip_date) chargé</td><td>&lt; 24 h</td><td>Requête Athena</td></tr>
+            <tr><td>Latence requête</td><td>p95 des requêtes Athena</td><td>&lt; 10 s</td><td>CloudWatch / Athena</td></tr>
+            <tr><td>Coût mensuel</td><td>Facture cloud</td><td><b>0 $</b></td><td>Aucun compte payant (checklist §21)</td></tr>
+            <tr><td>Bytes scannés</td><td>GB scannés par requête</td><td>&lt; 10 GB</td><td>Requêtes DuckDB / workgroup Athena</td></tr>
+            <tr><td>Qualité</td><td>Tests dbt + checks passés</td><td>100 % P1</td><td>dbt test</td></tr>
+            <tr><td>Quarantaine</td><td>Lignes invalides / lignes totales</td><td>&lt; 1 %</td><td>Table quarantaine</td></tr>
+            <tr><td>IaC</td><td>Ressources gérées par Terraform</td><td>100 %</td><td><code>terraform plan</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>KPIs métier</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>KPI</th><th>Question métier</th><th>Cible</th><th>Dashboard</th></tr></thead>
+          <tbody>
+            <tr><td>Trajets analysés</td><td>Volume traité</td><td>10 M+</td><td>Évolution</td></tr>
+            <tr><td>Demande par zone/heure</td><td>Où et quand ?</td><td>265 zones × 24 h</td><td>Demande</td></tr>
+            <tr><td>Vitesse moyenne</td><td>Congestion</td><td>Par borough</td><td>Congestion</td></tr>
+            <tr><td>Impact météo</td><td>Pluie/neige vs durée</td><td>3 conditions</td><td>Météo</td></tr>
+            <tr><td>CO<sub>2</sub> estimé</td><td>Empreinte</td><td>Par jour/zone</td><td>CO<sub>2</sub></td></tr>
+            <tr><td>Zones sous-desservies</td><td>Demande faible / offre</td><td>Top 10</td><td>Demande</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Dashboard de suivi</h3>
+      <p>Un sixième dashboard interne (non métier) affiche :</p>
+      <ul>
+        <li>Le statut des DAGs et la fraîcheur des tables.</li>
+        <li>Le nombre de lignes lues/écrites par run.</li>
+        <li>Les bytes scannés Athena et le coût estimé.</li>
+        <li>Les tests dbt en échec et le taux de quarantaine.</li>
+      </ul>
+
+      <div class="callout">
+        <p><b>Astuce entretien :</b> ne dites pas « ça marche ». Dites « 10,2 M de trajets, p95 des requêtes 7,4 s, 0,6 % de quarantaine, <b>0 $ de coût total</b> : tout tourne en local avec DuckDB, et le mapping AWS est documenté et déployable en une commande ». Les chiffres <i>et</i> la contrainte zéro coût rendent le projet crédible.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 24. RISQUES ===================== -->
+    <section class="card" id="risques">
+      <h2>24. Risques &amp; parades</h2>
+      <p class="sub">Les risques qui peuvent tuer le projet — et comment les éviter.</p>
+      <div class="callout success">
+        <p><b>Le risque n° 1 est éliminé par conception :</b> aucun compte cloud payant, donc aucune facture possible. Les parades « cloud » restent documentées pour le cas où le projet serait porté sur AWS.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Risque</th><th>Probabilité</th><th>Impact</th><th>Parade</th></tr></thead>
+          <tbody>
+            <tr><td>Facture cloud qui explose</td><td><b>Éliminée</b> (mode local)</td><td>—</td><td>Aucun compte payant. Si AWS : Free Plan 6 mois + crédits uniquement, budget alert, workgroup limité, <code>terraform destroy</code> après démo</td></tr>
+            <tr><td>Volume trop gros pour le laptop</td><td>Moyenne</td><td>Moyen</td><td>3–6 mois TLC, pas 5 ans ; échantillonner si besoin</td></tr>
+            <tr><td>Schéma source qui change</td><td>Moyenne</td><td>Moyen</td><td>Schéma explicite, tests de schéma, quarantaine</td></tr>
+            <tr><td>Configuration IAM incorrecte</td><td>Moyenne</td><td>Élevé</td><td>Least privilege, revue, CloudTrail, pas de clé longue</td></tr>
+            <tr><td>Requêtes cloud coûteuses</td><td><b>Éliminée</b> (DuckDB local)</td><td>—</td><td>DuckDB ne facture rien. Si Athena : partition pruning, projection, limite de bytes</td></tr>
+            <tr><td>Terraform state drift</td><td>Moyenne</td><td>Moyen</td><td>State distant, plan sur PR, pas de modification manuelle</td></tr>
+            <tr><td>Temps insuffisant</td><td>Élevée</td><td>Élevé</td><td>MVP 4 semaines, bonus streaming reporté</td></tr>
+            <tr><td>Quota AWS / carte refusée</td><td>Faible</td><td>Faible</td><td>Sans objet en mode local : aucune carte bancaire demandée</td></tr>
+            <tr><td>Vendor lock-in</td><td>Faible</td><td>Faible</td><td>Parquet, Spark, dbt, Terraform : portables</td></tr>
+            <tr><td>Qualité des données</td><td>Élevée</td><td>Élevé</td><td>Contrats, 30+ checks, quarantaine, alerting</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Plan B</h3>
+      <ul>
+        <li><b>Budget zéro (choix par défaut) :</b> stack locale MinIO + PySpark + DuckDB + dbt + Superset — voir §21 et §25.</li>
+        <li><b>Démo en ligne gratuite :</b> GCP BigQuery Sandbox (1 TiB de requêtes/mois, sans carte bancaire) + Cloud Storage (5 GB).</li>
+        <li><b>Temps très court :</b> 1 mois de données, 3 dashboards, 10 checks, README solide.</li>
+        <li><b>EMR Serverless trop complexe :</b> Spark local + S3, même code, même logique.</li>
+      </ul>
+    </section>
+
+    <!-- ===================== 25. LOCAL-FIRST ===================== -->
+    <section class="card" id="local">
+      <h2>25. Développement local-first</h2>
+      <p class="sub">Construire et tester sans cloud — c'est le mode de production du projet (§21), pas un pis-aller. AWS reste la cible documentée.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  F["Fichiers TLC<br/>locaux"] --> M["MinIO<br/>S3 compatible"]
+  M --> S["Spark local"]
+  S --> T["Trino"]
+  T --> D["dbt-trino"]
+  D --> SU["Superset"]
+  L["LocalStack"] -. simule AWS .-> M
+        </pre>
+        <div class="caption">Figure 13 — Stack local-first : mêmes concepts, zéro facture cloud.</div>
+      </div>
+
+      <div class="cols">
+        <div class="panel">
+          <h4>Avantages</h4>
+          <ul>
+            <li>Aucun coût cloud.</li>
+            <li>Itération rapide, pas de latence réseau.</li>
+            <li>Fonctionne hors ligne.</li>
+            <li>Même format Parquet, même logique Spark/dbt.</li>
+            <li>Idéal pour développer avant la démo cloud.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Inconvénients</h4>
+          <ul>
+            <li>Pas de vrais services AWS (IAM, Glue, Athena) : à compenser par le mapping cloud documenté et le <code>terraform plan</code> vert.</li>
+            <li>Argument CV à préparer : « portabilité et coût maîtrisé » plutôt que « j'ai cliqué dans la console AWS ».</li>
+            <li>Trino / MinIO demandent un peu de configuration (résolu par le Docker Compose fourni).</li>
+            <li>Les performances locales (DuckDB sur 10 M de lignes) ne représentent pas un cluster distribué.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Migration vers AWS</h3>
+      <ol>
+        <li>Remplacer l'endpoint MinIO par S3 et les credentials par un rôle IAM.</li>
+        <li>Remplacer Trino par Athena et dbt-trino par dbt-athena.</li>
+        <li>Déployer S3/IAM/Glue avec Terraform.</li>
+        <li>Garder le même modèle de données et les mêmes tests.</li>
+        <li>Comparer les coûts et les performances locaux vs cloud.</li>
+      </ol>
+
+      <div class="callout success">
+        <p><b>Le bon équilibre :</b> faites 100 % du développement, des tests et de la démo en local (gratuit et reproductible), et gardez AWS pour un test optionnel de 30 minutes — ou pour le jour où un client paye. Le projet est complet sans jamais sortir la carte bancaire.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 26. VARIANTES CLOUD ===================== -->
+    <section class="card" id="variantes">
+      <h2>26. Variantes cloud</h2>
+      <p class="sub">Le même projet sur GCP ou Azure — pour parler le langage de l'entreprise.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Besoin</th><th>AWS (référence)</th><th>GCP</th><th>Azure</th></tr></thead>
+          <tbody>
+            <tr><td>Stockage</td><td>S3</td><td>Cloud Storage</td><td>ADLS Gen2</td></tr>
+            <tr><td>Spark</td><td>EMR Serverless</td><td>Dataproc Serverless</td><td>Databricks / Synapse Spark</td></tr>
+            <tr><td>Catalogue</td><td>Glue Data Catalog</td><td>Dataplex / BigQuery</td><td>Unity Catalog / Synapse</td></tr>
+            <tr><td>SQL</td><td>Athena</td><td>BigQuery</td><td>Synapse Serverless</td></tr>
+            <tr><td>Transformation</td><td>dbt-athena</td><td>dbt-bigquery</td><td>dbt / Synapse</td></tr>
+            <tr><td>Orchestration</td><td>MWAA</td><td>Cloud Composer</td><td>Data Factory / Airflow</td></tr>
+            <tr><td>BI</td><td>Superset</td><td>Looker Studio</td><td>Power BI</td></tr>
+            <tr><td>IaC</td><td>Terraform</td><td>Terraform</td><td>Terraform / Bicep</td></tr>
+            <tr><td>Mode gratuit</td><td>100 % local (MinIO + DuckDB) ; AWS : Free Plan 6 mois si carte acceptée</td><td>100 % local ; <b>BigQuery Sandbox sans carte</b> pour une démo en ligne</td><td>100 % local ; crédit Azure ou Azure for Students (selon éligibilité)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Quand choisir quoi</h3>
+      <ul>
+        <li><b>AWS :</b> le plus demandé sur le marché ; le Free Plan 2025 (100 $ + activités, 6 mois) reste une option, mais exige une carte.</li>
+        <li><b>GCP :</b> le seul grand cloud avec un SQL <b>sans carte bancaire</b> (BigQuery Sandbox) — le meilleur choix si vous voulez absolument une démo en ligne à 0 $.</li>
+        <li><b>Azure :</b> très présent au Maroc (banques, grandes entreprises), Power BI ; Azure for Students donne un crédit sans carte si votre école est éligible.</li>
+      </ul>
+
+      <div class="callout warn">
+        <p><b>Ne pas déployer sur trois clouds.</b> Choisissez-en un pour la démo, documente les équivalences pour les autres. Un projet multi-cloud à moitié fait est moins crédible qu'un projet mono-cloud fini.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 27. PITCH PFE & CV ===================== -->
+    <section class="card" id="pitch">
+      <h2>27. Pitch PFE &amp; CV</h2>
+      <p class="sub">Comment transformer ce projet en sujet de stage, en bullets CV et en réponses d'entretien.</p>
+
+      <h3>Sujet PFE</h3>
+      <div class="callout">
+        <p><b>Mise en place d'une plateforme data lakehouse cloud pour l'analyse de la mobilité urbaine et la planification des transports.</b></p>
+      </div>
+
+      <h3>Problème proposé à l'entreprise</h3>
+      <p>« Vos équipes veulent analyser la demande, la congestion et l'empreinte carbone à partir de sources multiples, mais les données sont dispersées et les traitements batch ne passent pas à l'échelle. Je propose de construire un lakehouse cloud avec Spark, un catalogue, des tests de qualité et des dashboards, en trois phases : audit, MVP, industrialisation. »</p>
+
+      <h3>Plan en 3 phases</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Durée</th><th>Activités</th><th>Livrables</th></tr></thead>
+          <tbody>
+            <tr><td>Audit &amp; cadrage</td><td>Mois 1</td><td>Sources, volumes, qualité, besoins, architecture cible</td><td>Cartographie, architecture, backlog, KPIs</td></tr>
+            <tr><td>MVP</td><td>Mois 2–3</td><td>Ingestion, Bronze/Silver, 3 KPIs, dashboards pilotes</td><td>Pipeline batch, tests, dashboards</td></tr>
+            <tr><td>Industrialisation</td><td>Mois 4–5</td><td>Airflow, CI/CD, observabilité, coût, sécurité</td><td>DAGs, IaC, monitoring, runbook</td></tr>
+            <tr><td>Transfert</td><td>Mois 6</td><td>Documentation, formation, passation</td><td>README, ADRs, formation, démo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Script de proposition en 3 phrases</h3>
+      <div class="callout success">
+        <p>« Dans votre contexte, les équipes veulent analyser la mobilité à partir de sources multiples, mais les données sont dispersées et les traitements ne passent pas à l'échelle. Je propose un PFE en trois phases — audit, MVP, industrialisation — avec un lakehouse cloud, des tests de qualité et des dashboards. Les KPIs seraient la fraîcheur (&lt; 24 h), un coût maîtrisé et vérifiable (0 $ en développement, &lt; 20 $/mois si portage cloud) et la couverture des 5 questions métier. Je peux montrer un prototype sur données publiques dès le premier mois. »</p>
+      </div>
+
+      <h3>Bullets CV</h3>
+      <div class="callout">
+        <p>Conçu une plateforme lakehouse <b>portable</b> (MinIO, DuckDB, PySpark, dbt, Superset en local → S3, Athena, EMR Serverless en cloud) pour 10 M+ trajets urbains ; requêtes p95 &lt; 10 s, <b>coût 0 $ en développement</b>, 80 % de bytes scannés en moins.</p>
+        <p>Automatisé l'ingestion batch, le catalogue et l'infrastructure avec dbt, Terraform et GitHub Actions ; 100 % des ressources reproductibles, <code>terraform plan</code> vert sur chaque PR, 30+ tests de qualité.</p>
+        <p>Modélisé un schéma en étoile (faits, dimensions, agrégats) et exposé 5 dashboards Superset pour la demande, la congestion, la météo et le CO<sub>2</sub>.</p>
+        <p>Démontré la maîtrise du coût : stack open source complète exécutable en une commande (<code>make demo</code>) sur n'importe quel laptop, sans carte bancaire — un critère explicite de recrutement en data engineering.</p>
+      </div>
+
+      <h3>Questions d'entretien</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Réponse courte</th></tr></thead>
+          <tbody>
+            <tr><td>Lakehouse vs entrepôt ?</td><td>Stockage objet + format ouvert + moteur SQL ; pas de cluster permanent, coût plus bas, mais moins de garanties transactionnelles qu'un DW.</td></tr>
+            <tr><td>Athena vs Redshift ?</td><td>Athena est serverless et payé au scan ; Redshift est plus performant sur des charges concurrentes mais coûte plus cher et demande un cluster.</td></tr>
+            <tr><td>Comment partitionnes-vous ?</td><td>Par date (jour ou mois selon le volume), puis clustering sur la zone ; objectif : éviter de scanner les colonnes/partitions inutiles.</td></tr>
+            <tr><td>Comment contrôles-vous le coût ?</td><td>D'abord par l'architecture : MinIO + DuckDB en dev = 0 $, même code en cloud. Ensuite, si cloud : partitionnement, Parquet, projection, limite de bytes Athena, lifecycle S3, budget alerts, <code>terraform destroy</code> après démo.</td></tr>
+            <tr><td>Comment gères-vous l'évolution de schéma ?</td><td>Schéma explicite, tests de schéma, colonnes optionnelles, versioning des sources, quarantaine si incompatibilité.</td></tr>
+            <tr><td>Comment garantis-vous l'idempotence ?</td><td>Clé déterministe, checksum, overwrite de partition, MERGE si Delta/Iceberg, rejeu sans doublon.</td></tr>
+            <tr><td>Comment gères-vous les données en retard ?</td><td>Fenêtre de reprise de 7 jours, partition overwrite, alerte si la source manque, pas de données partielles publiées.</td></tr>
+            <tr><td>Pourquoi Terraform ?</td><td>Infrastructure versionnée, reproductible, revue en PR, destruction facile, pas de clic console non documenté.</td></tr>
+            <tr><td>Comment sécurises-vous ?</td><td>IAM least privilege, OIDC, KMS, TLS, S3 privé, Lake Formation, CloudTrail, pas de secrets dans Git.</td></tr>
+            <tr><td>Comment monitors-vous ?</td><td>Airflow + <code>ops.pipeline_runs</code>, CloudWatch, budgets, tests dbt, dashboard de fraîcheur et de coût.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Script de démo (3 min)</h3>
+      <div class="steps">
+        <div class="step"><b>0:00–0:20</b><p>Problème : données de mobilité dispersées, dashboards lents.</p></div>
+        <div class="step"><b>0:20–1:00</b><p>Architecture : S3, Spark, Glue, Athena, dbt, Terraform.</p></div>
+        <div class="step"><b>1:00–2:00</b><p>Live : charger un fichier, exécuter le DAG, montrer le dashboard.</p></div>
+        <div class="step"><b>2:00–2:30</b><p>Chiffres : 10 M+ trajets, p95 8 s, coût 13 $, 30 tests.</p></div>
+        <div class="step"><b>2:30–3:00</b><p>Limites : batch, pas de streaming ; roadmap : Kinesis, Iceberg.</p></div>
+      </div>
+    </section>
+
+    <!-- ===================== 28. ANNEXES ===================== -->
+    <section class="card" id="annexes">
+      <h2>28. Annexes</h2>
+      <p class="sub">Liens, commandes, structure et glossaire.</p>
+
+      <h3>Liens utiles</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ressource</th><th>Lien</th></tr></thead>
+          <tbody>
+            <tr><td>NYC TLC Trip Data</td><td><a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" rel="noopener">nyc.gov/site/tlc</a></td></tr>
+            <tr><td>Divvy / Citi Bike Data</td><td><a href="https://divvybikes.com/system-data" target="_blank" rel="noopener">divvybikes.com/system-data</a></td></tr>
+            <tr><td>GTFS</td><td><a href="https://gtfs.org/" target="_blank" rel="noopener">gtfs.org</a></td></tr>
+            <tr><td>OpenWeather API</td><td><a href="https://openweathermap.org/api" target="_blank" rel="noopener">openweathermap.org/api</a></td></tr>
+            <tr><td>dbt-athena</td><td><a href="https://docs.getdbt.com/docs/core/connect-data-platform/athena-setup" target="_blank" rel="noopener">docs.getdbt.com</a></td></tr>
+            <tr><td>EMR Serverless</td><td><a href="https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/" target="_blank" rel="noopener">docs.aws.amazon.com/emr</a></td></tr>
+            <tr><td>Athena</td><td><a href="https://docs.aws.amazon.com/athena/" target="_blank" rel="noopener">docs.aws.amazon.com/athena</a></td></tr>
+            <tr><td>Apache Superset</td><td><a href="https://superset.apache.org/" target="_blank" rel="noopener">superset.apache.org</a></td></tr>
+            <tr><td>Terraform AWS Provider</td><td><a href="https://registry.terraform.io/providers/hashicorp/aws/latest" target="_blank" rel="noopener">registry.terraform.io</a></td></tr>
+            <tr><td>DuckDB</td><td><a href="https://duckdb.org/" target="_blank" rel="noopener">duckdb.org</a></td></tr>
+            <tr><td>MinIO</td><td><a href="https://min.io/" target="_blank" rel="noopener">min.io</a></td></tr>
+            <tr><td>dbt-duckdb</td><td><a href="https://github.com/duckdb/dbt-duckdb" target="_blank" rel="noopener">github.com/duckdb/dbt-duckdb</a></td></tr>
+            <tr><td>LocalStack</td><td><a href="https://www.localstack.cloud/" target="_blank" rel="noopener">localstack.cloud</a></td></tr>
+            <tr><td>Open-Meteo (météo gratuite, sans clé)</td><td><a href="https://open-meteo.com/" target="_blank" rel="noopener">open-meteo.com</a></td></tr>
+            <tr><td>BigQuery Sandbox</td><td><a href="https://cloud.google.com/bigquery/docs/sandbox" target="_blank" rel="noopener">cloud.google.com/bigquery/docs/sandbox</a></td></tr>
+            <tr><td>AWS Free Tier (conditions 2025)</td><td><a href="https://aws.amazon.com/free/" target="_blank" rel="noopener">aws.amazon.com/free</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Commandes essentielles</h3>
+      <pre class="code"><code># Mode gratuit (par défaut, §21) — Docker + outils open source
+git clone https://github.com/&lt;vous&gt;/cloud-lakehouse-mobility
+cd cloud-lakehouse-mobility
+docker compose up -d
+make ingest YEAR=2024 MONTH=1
+cd dbt && dbt build --target local
+# Superset : http://localhost:8088 — coût : 0 $
+
+# ---------------------------------------------------------------
+# Option cloud (si carte et Free Plan AWS acceptés)
+cd terraform/envs/dev
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+
+# Ingestion
+python -m src.ingest.tlc --year 2024 --month 1
+
+# Spark local
+spark-submit src/spark/bronze_to_silver.py \
+  --input s3a://mobility-lakehouse-dev/bronze/source=tlc/ \
+  --output s3a://mobility-lakehouse-dev/silver/trips/
+
+# dbt
+cd dbt
+dbt deps
+dbt run --select staging+
+dbt test --select staging+
+
+# Airflow
+airflow dags trigger mobility_daily
+airflow dags backfill mobility_daily --start-date 2024-01-01 --end-date 2024-01-31
+
+# Nettoyage
+terraform destroy</code></pre>
+
+      <h3>Structure cible du repo</h3>
+      <pre class="code"><code>cloud-lakehouse-mobility/
+├── README.md
+├── Makefile                 # make demo / ingest / silver / dbt
+├── docker-compose.yml       # MinIO, Airflow, Superset
+├── index.html
+├── diagrams/
+├── src/
+│   ├── ingest/
+│   │   ├── tlc.py
+│   │   ├── weather.py
+│   │   └── common.py
+│   └── spark/
+│       ├── bronze_to_silver.py
+│       └── compaction.py
+├── dags/
+│   ├── mobility_daily.py
+│   ├── mobility_monthly.py
+│   └── mobility_quality.py
+├── dbt/
+│   ├── dbt_project.yml
+│   ├── models/
+│   └── tests/
+├── terraform/
+│   ├── modules/
+│   └── envs/
+├── dashboards/
+├── tests/
+├── docs/
+│   └── adr/
+└── .github/
+    └── workflows/</code></pre>
+
+      <h3>Glossaire</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Terme</th><th>Définition</th></tr></thead>
+          <tbody>
+            <tr><td>Lakehouse</td><td>Architecture combinant stockage objet, format ouvert et moteur SQL/Spark, avec un catalogue.</td></tr>
+            <tr><td>Bronze / Silver / Gold</td><td>Couches de qualité croissante : brut, nettoyé, métier.</td></tr>
+            <tr><td>Grain</td><td>Niveau de détail d'une ligne de fait (ici : un trajet).</td></tr>
+            <tr><td>Partition pruning</td><td>Ignorer les partitions inutiles lors d'une requête.</td></tr>
+            <tr><td>Broadcast join</td><td>Copier une petite table sur chaque executor pour éviter un shuffle.</td></tr>
+            <tr><td>Idempotence</td><td>Rejouer une tâche donne le même résultat, sans doublon.</td></tr>
+            <tr><td>IaC</td><td>Infrastructure as Code : décrire l'infrastructure dans des fichiers versionnés.</td></tr>
+            <tr><td>SLA</td><td>Engagement de niveau de service (fraîcheur, disponibilité, latence).</td></tr>
+            <tr><td>DuckDB</td><td>Base analytique in-process (comme SQLite, mais pour l'OLAP) : lit Parquet, CSV et JSON sans serveur ; le moteur SQL de la pile gratuite.</td></tr>
+            <tr><td>MinIO</td><td>Serveur de stockage objet open source compatible S3 ; se lance en Docker et remplace S3 en local.</td></tr>
+            <tr><td>dbt-duckdb / dbt-athena</td><td>Adaptateurs dbt : même projet de modèles SQL, exécuté sur DuckDB en local ou sur Athena en cloud.</td></tr>
+            <tr><td>LocalStack</td><td>Émulation locale de services AWS (S3, IAM, Glue…) pour tester Terraform sans compte AWS.</td></tr>
+            <tr><td>Free Plan AWS</td><td>Programme 2025 : 100 $ de crédits + jusqu'à 100 $ d'activités, 6 mois sans facturation (compte nouveau, carte requise pour la vérification).</td></tr>
+            <tr><td>BigQuery Sandbox</td><td>Accès gratuit à BigQuery sans carte bancaire : 1 TiB de requêtes/mois, 10 GiB de stockage, tables expirées à 60 jours.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Références</h3>
+      <ul>
+        <li><i>Fundamentals of Data Engineering</i> — Reis &amp; Housley.</li>
+        <li><i>Designing Data-Intensive Applications</i> — Kleppmann.</li>
+        <li><i>Streaming Systems</i> — Akidau, Chernyak, Lax.</li>
+        <li>Documentation AWS Well-Architected, Athena, Glue, EMR Serverless.</li>
+        <li>Documentation dbt, Terraform, Apache Superset.</li>
+        <li><code>03_preparation/tests_tech_entretiens/03_data_engineering.md</code> — questions d'entretien du workspace.</li>
+      </ul>
+
+      <div class="callout success">
+        <p><b>Prochaine étape :</b> créer le repo et la stack locale gratuite (Docker Compose : MinIO + DuckDB + dbt + Superset), jouer un mois de données en local, puis documenter le mapping AWS. Le reste suit naturellement.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    Dossier de conception — Cloud Lakehouse Mobilité urbaine · Zakaria Ezzaami · INPT · PFE 2027<br>
+    <span style="font-size:12px;opacity:.8">Pile de développement 100 % gratuite · 0 $ · aucune carte bancaire — voir §21</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#e8f4fa',
+    primaryTextColor: '#12203a',
+    primaryBorderColor: '#0b4f6c',
+    lineColor: '#0b4f6c',
+    secondaryColor: '#f5f9fc',
+    tertiaryColor: '#ffffff',
+    fontFamily: 'Segoe UI, system-ui, sans-serif',
+    fontSize: '14px'
+  },
+  flowchart: { curve: 'basis', htmlLabels: true, useMaxWidth: true },
+  sequence: { mirrorActors: false, useMaxWidth: true },
+  er: { useMaxWidth: true },
+  gantt: { useMaxWidth: true }
+});
+
+(function(){
+  const links = Array.from(document.querySelectorAll('.sidebar a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      links.forEach(l => l.classList.remove('active'));
+      const link = links.find(l => l.getAttribute('href') === '#' + entry.target.id);
+      if (link) link.classList.add('active');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  sections.forEach(s => observer.observe(s));
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

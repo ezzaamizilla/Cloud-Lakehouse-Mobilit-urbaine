@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_trips
+    description: "Renommage/typage des trajets Silver pour les modèles dbt."
+    columns:
+      - name: trip_id
+        description: "Clé déterministe du trajet."
+        data_tests:
+          - unique
+          - not_null
+      - name: trip_date
+        data_tests:
+          - not_null
+
+  - name: stg_zones
+    description: "Référentiel zones TLC."
+    columns:
+      - name: zone_id
+        data_tests:
+          - unique
+          - not_null
+      - name: borough
+        data_tests:
+          - not_null
+
+  - name: stg_weather
+    description: "Météo journalière."
+    columns:
+      - name: weather_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_trips_enriched
+    description: "Trajets joints à la météo, prêts pour le grain final."
+    columns:
+      - name: trip_id
+        data_tests:
+          - unique
+          - not_null
