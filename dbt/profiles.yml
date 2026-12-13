@@ -1,0 +1,18 @@
+mobility_lakehouse:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    # 100 % local, 0 $ : la base DuckDB produite par `mobility silver`.
+    local:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_DBT_PATH', '../data/mobility.duckdb') }}"
+      schema: silver
+      threads: 4
+    # Cible cloud : même projet dbt, adaptateur Athena. Renseigner les variables
+    # d'environnement avant de l'utiliser (voir docs/aws-mapping.md).
+    aws:
+      type: athena
+      s3_staging_dir: "{{ env_var('DBT_ATHENA_STAGING_DIR', 's3://mobility-lakehouse-dev/athena-results/') }}"
+      region_name: "{{ env_var('AWS_REGION', 'eu-west-3') }}"
+      database: "{{ env_var('DBT_ATHENA_DATABASE', 'mobility_gold') }}"
+      schema: "{{ env_var('DBT_ATHENA_SCHEMA', 'gold') }}"
+      threads: 4

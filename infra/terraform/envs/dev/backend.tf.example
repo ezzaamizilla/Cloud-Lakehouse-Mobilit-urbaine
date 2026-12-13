@@ -1,0 +1,11 @@
+# Backend distant : renommer ce fichier en backend.tf après avoir créé le bucket.
+# Le state contient des informations sensibles : chiffrement + versioning obligatoires.
+terraform {
+  backend "s3" {
+    bucket         = "REPLACE-mobility-tfstate"
+    key            = "mobility-lakehouse/dev/terraform.tfstate"
+    region         = "eu-west-3"
+    encrypt        = true
+    dynamodb_table = "mobility-lakehouse-tflock"
+  }
+}

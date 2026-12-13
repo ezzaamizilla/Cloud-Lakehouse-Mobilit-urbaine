@@ -1,0 +1,122 @@
+version: 2
+
+models:
+  - name: fact_trips
+    description: >
+      Table de faits au grain « un trajet terminé ». Toutes les métriques
+      (distance, durée, prix, CO2) sont calculées à ce grain.
+    columns:
+      - name: trip_id
+        description: "Clé primaire déterministe."
+        data_tests:
+          - unique
+          - not_null
+      - name: trip_date
+        description: "Date de prise en charge (clé étrangère vers dim_date)."
+        data_tests:
+          - not_null
+      - name: pickup_zone_id
+        description: "Zone de départ (0 = inconnue)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
+      - name: dropoff_zone_id
+        description: "Zone d'arrivée (0 = inconnue)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
+      - name: pickup_ts
+        data_tests:
+          - not_null
+      - name: dropoff_ts
+        data_tests:
+          - not_null
+      - name: duration_min
+        description: "Durée en minutes, strictement positive et < 24 h."
+      - name: distance_km
+        description: "Distance en kilomètres, positive ou nulle."
+      - name: fare_amount
+        description: "Montant de la course, positif ou nul."
+      - name: co2_kg
+        description: "Émission estimée (distance × 0,192 kg/km)."
+      - name: passenger_count
+        description: "Nombre de passagers (0–8)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+              config:
+                severity: warn
+
+  - name: dim_zone
+    description: "Dimension des zones TLC, avec la zone 0 Unknown."
+    columns:
+      - name: zone_id
+        data_tests:
+          - unique
+          - not_null
+      - name: zone_name
+        data_tests:
+          - not_null
+      - name: borough
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: "Dimension calendrier dérivée des dates présentes dans les faits."
+    columns:
+      - name: date_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_weather
+    description: "Dimension météo journalière."
+    columns:
+      - name: weather_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: agg_demand_hourly
+    description: "Agrégat demande par date, heure et zone de départ."
+    columns:
+      - name: trip_date
+        data_tests:
+          - not_null
+      - name: hour
+        data_tests:
+          - not_null
+      - name: pickup_zone_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
+      - name: trip_count
+        data_tests:
+          - not_null
+
+  - name: agg_congestion
+    description: "Vitesse et durée moyennes par date, heure et borough."
+    columns:
+      - name: trip_date
+        data_tests:
+          - not_null
+
+  - name: agg_co2
+    description: "Émissions estimées par date et borough."
+    columns:
+      - name: trip_date
+        data_tests:
+          - not_null
+      - name: co2_kg
+        data_tests:
+          - not_null

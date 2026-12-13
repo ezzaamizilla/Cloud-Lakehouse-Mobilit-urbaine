@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Tables nettoyées produites par `mobility silver` (DuckDB en local, Parquet/Athena en cloud)."
+    schema: silver
+    tables:
+      - name: trips
+        description: "Un trajet valide par ligne, enrichi zones + météo."
+        columns:
+          - name: trip_id
+            description: "Identifiant déterministe du trajet."
+          - name: trip_date
+            description: "Date de prise en charge."
+      - name: zones
+        description: "Référentiel TLC des 265 zones, complété par la zone 0 Unknown."
+      - name: weather_daily
+        description: "Météo journalière agrégée depuis Open-Meteo."
+      - name: quarantine_trips
+        description: "Trajets rejetés avec leur motif (audit et corrections)."

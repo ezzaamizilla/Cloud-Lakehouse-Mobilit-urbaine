@@ -1,0 +1,52 @@
+# Environnement Python local
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Données générées (volumineuses, non versionnées)
+data/*
+!data/README.md
+!data/sample/
+!data/sample/**
+*.parquet
+*.duckdb
+*.duckdb.wal
+
+# Artefacts dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+
+# Dashboard généré (reproductible via `mobility dashboard`)
+dashboards/*.html
+!dashboards/.gitkeep
+
+# Binaires Hadoop locaux (Windows)
+.hadoop/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Logs et IDE
+logs/
+.idea/
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
