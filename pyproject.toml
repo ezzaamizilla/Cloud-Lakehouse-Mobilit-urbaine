@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "1.0.0"
 description = "Cloud Lakehouse — Mobilité urbaine : pipeline académique local 0 $, portable vers AWS."
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Zakaria Ezzaami" }]
 maintainers = [{ name = "Zakaria Ezzaami" }]
 keywords = ["data-engineering", "lakehouse", "duckdb", "dbt", "nyc-tlc", "airflow"]
@@ -16,7 +17,6 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Education",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -24,12 +24,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 
-[project.urls]
-Homepage = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
-Repository = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
-Documentation = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/tree/main/docs"
-Changelog = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/blob/main/CHANGELOG.md"
-Issues = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/issues"
 dependencies = [
     "duckdb>=1.4,<2.0",
     "dbt-duckdb>=1.11,<1.12",
@@ -41,6 +35,13 @@ dependencies = [
     "PyYAML>=6.0,<7.0",
     "plotly>=5.22,<7.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
+Repository = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
+Documentation = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/tree/main/docs"
+Changelog = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/blob/main/CHANGELOG.md"
+Issues = "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/issues"
 
 [project.optional-dependencies]
 spark = ["pyspark>=4.0,<4.4"]
