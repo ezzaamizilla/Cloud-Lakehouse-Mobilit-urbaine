@@ -17,6 +17,7 @@ et le versionnement [SemVer](https://semver.org/lang/fr/).
 - DAGs Airflow et stack Docker Compose optionnelle (PostgreSQL, SeaweedFS, nginx) ;
 - infrastructure Terraform pour S3, Glue, Athena et EMR Serverless ;
 - CI GitHub Actions : lint, tests, pipeline hors ligne, Terraform et image Docker ;
+- workflow de publication des releases, avec notes reprises du CHANGELOG ;
 - documentation : dossier de conception, ADR, contrats de données, runbook et
   mapping AWS ;
 - capture du dashboard dans `docs/assets/dashboard.png` ;

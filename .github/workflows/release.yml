@@ -58,7 +58,53 @@ jobs:
             echo "Tag $TAG absent : aucune release créée."
           fi
 
-      - name: Créer la release
+      - name: Préparer les notes depuis le CHANGELOG
+        if: steps.check.outputs.exists == 'true'
+        id: notes
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - "$TAG" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          version = tag.removeprefix("v")
+          changelog = pathlib.Path("CHANGELOG.md")
+          notes = pathlib.Path("release-notes.md")
+          body = ""
+
+          if changelog.exists():
+              text = changelog.read_text(encoding="utf-8")
+              pattern = re.compile(
+                  rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)",
+                  re.MULTILINE | re.DOTALL,
+              )
+              match = pattern.search(text)
+              if match:
+                  body = match.group(1).strip()
+
+          if body:
+              url = (
+                  "https://github.com/ezzaamizilla/"
+                  "Cloud-Lakehouse-Mobilit-urbaine/blob/main/CHANGELOG.md"
+              )
+              body += f"\n\n---\n\nNotes complètes : [CHANGELOG.md]({url})"
+              notes.write_text(body + "\n", encoding="utf-8")
+              print("Notes extraites depuis CHANGELOG.md")
+          else:
+              notes.write_text("", encoding="utf-8")
+              print("Aucune section de CHANGELOG pour cette version")
+          PY
+          if [ -s release-notes.md ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publier la release
         if: steps.check.outputs.exists == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,7 +112,18 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG déjà publiée."
+            body=$(gh release view "$TAG" --json body --jq .body)
+            if [ "${{ steps.notes.outputs.available }}" = "true" ] &&
+               printf '%s' "$body" | grep -q '^\*\*Full Changelog\*\*'; then
+              gh release edit "$TAG" --notes-file release-notes.md
+              echo "Notes de $TAG remplacées par le contenu du CHANGELOG."
+            else
+              echo "Release $TAG déjà publiée, notes existantes conservées."
+            fi
             exit 0
           fi
-          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+          if [ "${{ steps.notes.outputs.available }}" = "true" ]; then
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --verify-tag
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+          fi
