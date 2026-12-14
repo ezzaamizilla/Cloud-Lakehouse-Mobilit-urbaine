@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce projet dans un travail académique, citez-le avec les métadonnées ci-dessous."
+title: "Cloud Lakehouse — Mobilité urbaine"
+abstract: "Pipeline lakehouse local et reproductible pour les données publiques NYC TLC et Open-Meteo : ingestion, Bronze, Silver, Gold avec dbt, contrôles qualité, dashboard Plotly et portage AWS documenté."
+type: software
+authors:
+  - family-names: Ezzaami
+    given-names: Zakaria
+    affiliation: "INPT"
+repository-code: "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
+url: "https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-14"
+keywords:
+  - data engineering
+  - lakehouse
+  - duckdb
+  - dbt
+  - apache airflow
+  - terraform
+  - nyc tlc

@@ -1,0 +1,64 @@
+name: Signaler un bug
+description: Décrire un comportement inattendu du pipeline, du CLI ou du dashboard.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de vérifier que le bug n'est pas déjà signalé.
+        Pour une faille de sécurité, utilisez l'onglet **Security**, pas cette issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Que devait-il se passer ? Que s'est-il passé ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes de reproduction
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux ou capture
+      description: Collez les messages utiles, sans secret ni donnée personnelle.
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Commit, tag ou version de Python.
+      placeholder: "1.0.0 / Python 3.11.9 / Windows 11"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Vérifications
+      options:
+        - label: J'ai lu la documentation et le guide de contribution.
+          required: true
+        - label: Je n'ai pas inclus de secret ni de donnée personnelle.
+          required: true

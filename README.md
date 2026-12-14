@@ -1,14 +1,25 @@
 # Cloud Lakehouse — Mobilité urbaine
 
-**Pipeline de données de bout en bout, 100 % local et gratuit, conçu pour être porté sur AWS sans réécriture.**
+**Pipeline de données académique, 100 % local et gratuit, conçu pour être porté sur AWS sans réécriture.**
 
 NYC TLC + Open-Meteo → `raw` → `Bronze` → `Silver` (DuckDB) → `Gold` (dbt) → qualité → dashboard Plotly → export Parquet partitionné.
 
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![CI](https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/actions/workflows/ci.yml/badge.svg)](https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-1.0.0-0b4f6c)](CHANGELOG.md)
+[![Licence](https://img.shields.io/badge/licence-MIT-0f766e)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DuckDB](https://img.shields.io/badge/DuckDB-1.5-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org)
 [![dbt](https://img.shields.io/badge/dbt-1.12-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com)
+[![Ruff](https://img.shields.io/badge/lint-Ruff-261230?logo=ruff&logoColor=white)](https://docs.astral.sh/ruff/)
 [![Coût local](https://img.shields.io/badge/co%C3%BBt%20local-0%20%24-0f766e)](#pourquoi-0-)
+
+<p align="center">
+  <img src="docs/assets/dashboard-preview.png" alt="Aperçu du dashboard mobilité urbaine" width="100%">
+  <br>
+  <sub>Dashboard autonome généré sur les données TLC de janvier 2024 — capture réelle.</sub>
+</p>
+
+[Documentation](docs/) · [Démarrage rapide](#démarrage-rapide) · [Contribuer](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -61,6 +72,7 @@ python -m mobility demo --rows 2000 --days 10 --force
 
 ## Sommaire
 
+- [Résultats vérifiés](#résultats-vérifiés)
 - [Pourquoi ce projet](#pourquoi-ce-projet)
 - [Architecture](#architecture)
 - [Choix techniques](#choix-techniques)
@@ -76,6 +88,9 @@ python -m mobility demo --rows 2000 --days 10 --force
 - [Structure du projet](#structure-du-projet)
 - [Limites et pistes](#limites-et-pistes)
 - [Documentation](#documentation)
+- [Contribuer](#contribuer)
+- [Citation](#citation)
+- [Licence](#licence)
 
 ---
 
@@ -311,14 +326,15 @@ Sur les données réelles de janvier 2024 : `PASS=52`, `18 OK`, quarantaine
 
 - KPI : trajets, zones, CO₂, durée moyenne, quarantaine, couverture météo ;
 - demande journalière et heatmap top 10 zones × heure ;
-- congestion par heure et borough ;
+- congestion par heure et borough (vitesse médiane, robuste aux valeurs extrêmes) ;
 - impact météo sur la durée ;
 - empreinte carbone par borough ;
 - motifs de quarantaine ;
 - tableaux qualité et observabilité.
 
-Aucun serveur, aucune connexion réseau : le fichier peut être envoyé par mail ou
-présenté à l'oral lors d'une démonstration.
+Aucun serveur, aucune connexion réseau : le fichier peut être partagé tel quel ou
+présenté lors d'une démonstration. [Voir la capture complète](docs/assets/dashboard.png)
+(qualité et observabilité incluses).
 
 ---
 
@@ -388,7 +404,7 @@ Dependabot surveille pip, GitHub Actions, Docker et Terraform.
 ## Tests
 
 ```powershell
-python -m pytest              # 11 tests rapides
+python -m pytest              # 13 tests rapides
 ruff check .                  # lint
 $env:RUN_SPARK_TESTS="1"; python -m pytest -m spark   # test Spark optionnel
 ```
@@ -419,7 +435,7 @@ cloud-lakehouse-mobility/
 ├── dags/                      # Airflow (mensuel + démo)
 ├── docker/                    # images Airflow et nginx
 ├── infra/terraform/           # modules + environnements dev/prod
-├── docs/                      # architecture, contrats, runbook, ADR, dossier
+├── docs/                      # architecture, contrats, runbook, ADR, dossier, captures
 ├── data/sample/               # référentiel zones (seul fichier versionné)
 ├── dashboards/                # dashboard généré (non versionné)
 ├── docker-compose.yml
@@ -450,15 +466,46 @@ cloud-lakehouse-mobility/
 
 | Document | Contenu |
 |---|---|
-| [`docs/design.html`](docs/design.html) | dossier de conception complet (28 sections) |
+| [`docs/design.html`](docs/design.html) | dossier de conception complet (27 sections) |
 | [`docs/architecture.md`](docs/architecture.md) | architecture, flux, décisions |
 | [`docs/data-contracts.md`](docs/data-contracts.md) | schémas, clés, règles, tests |
 | [`docs/runbook.md`](docs/runbook.md) | exploitation et incidents |
 | [`docs/aws-mapping.md`](docs/aws-mapping.md) | migration locale → AWS |
 | [`docs/adr/`](docs/adr/) | décisions d'architecture (DuckDB, médaillon, Airflow) |
 | [`infra/terraform/README.md`](infra/terraform/README.md) | déploiement AWS |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | environnement, tests, conventions |
+| [`SECURITY.md`](SECURITY.md) | signalement des vulnérabilités |
+| [`CHANGELOG.md`](CHANGELOG.md) | historique des versions |
+| [`CITATION.cff`](CITATION.cff) | métadonnées de citation |
+
+---
+
+## Contribuer
+
+Les contributions sont bienvenues. Lisez d'abord [CONTRIBUTING.md](CONTRIBUTING.md)
+et le [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Pour une faille de sécurité,
+suivez [SECURITY.md](SECURITY.md) et n'ouvrez pas d'issue publique.
+
+## Citation
+
+```bibtex
+@software{ezzaami_mobility_lakehouse_2026,
+  author  = {Ezzaami, Zakaria},
+  title   = {Cloud Lakehouse — Mobilité urbaine},
+  year    = {2026},
+  version = {1.0.0},
+  license = {MIT},
+  url     = {https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine}
+}
+```
+
+Les métadonnées sont également disponibles dans [`CITATION.cff`](CITATION.cff).
+
+## Licence
+
+MIT — voir [`LICENSE`](LICENSE).
 
 ---
 
 **Auteur** : Zakaria Ezzaami · INPT · Projet académique 2027  
-**Licence** : MIT — voir [`LICENSE`](LICENSE).
+**Version** : 1.0.0 · **Dernière mise à jour** : 14/12/2026

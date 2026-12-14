@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation du projet
+    url: https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/tree/main/docs
+    about: Architecture, contrats de données, runbook et décisions.
+  - name: Guide de contribution
+    url: https://github.com/ezzaamizilla/Cloud-Lakehouse-Mobilit-urbaine/blob/main/CONTRIBUTING.md
+    about: Environnement, tests et conventions.

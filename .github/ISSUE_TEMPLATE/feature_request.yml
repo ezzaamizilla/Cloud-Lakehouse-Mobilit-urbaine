@@ -1,0 +1,61 @@
+name: Proposer une évolution
+description: Décrire un besoin fonctionnel ou une amélioration technique.
+title: "[Évolution] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de décrire le besoin avant de proposer une implémentation.
+        Les évolutions doivent rester compatibles avec le mode local-first et le coût zéro.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème ou besoin
+      description: Quel manque ou quelle limite motive cette évolution ?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution proposée
+      description: Décrivez le comportement attendu, sans entrer dans les détails de code.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+    validations:
+      required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Périmètre concerné
+      multiple: true
+      options:
+        - Ingestion
+        - Bronze / Silver
+        - Modèles dbt
+        - Contrôles qualité
+        - Dashboard
+        - Orchestration Airflow
+        - Infrastructure Terraform
+        - Documentation
+        - CI / outillage
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Contraintes du projet
+      options:
+        - label: L'évolution reste exécutable sans compte cloud ni carte bancaire.
+          required: true
+        - label: J'ai vérifié qu'une issue équivalente n'existe pas déjà.
+          required: true

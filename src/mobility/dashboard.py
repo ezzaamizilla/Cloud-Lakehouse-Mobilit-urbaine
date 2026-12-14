@@ -49,9 +49,9 @@ def _style(fig: go.Figure, height: int = 360) -> go.Figure:
     fig.update_layout(
         template=TEMPLATE,
         height=height,
-        margin=dict(l=10, r=10, t=48, b=10),
+        margin=dict(l=10, r=10, t=44, b=10),
         font=dict(family="Segoe UI, system-ui, sans-serif", color="#12203a", size=12),
-        title_font=dict(size=15, color="#0b4f6c"),
+        title_text="",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
@@ -78,8 +78,14 @@ def _load_frames(con: duckdb.DuckDBPyConnection) -> dict[str, pd.DataFrame]:
 
     frames["daily"] = con.execute(
         """
+        WITH main_month AS (
+            SELECT date_trunc('month', trip_date) AS month, count(*) AS trips
+            FROM gold.fact_trips
+            GROUP BY 1 ORDER BY trips DESC LIMIT 1
+        )
         SELECT trip_date, count(*) AS trips, round(avg(duration_min), 2) AS avg_duration
         FROM gold.fact_trips
+        WHERE date_trunc('month', trip_date) = (SELECT month FROM main_month)
         GROUP BY 1 ORDER BY 1
         """
     ).fetchdf()
@@ -105,10 +111,10 @@ def _load_frames(con: duckdb.DuckDBPyConnection) -> dict[str, pd.DataFrame]:
         WITH top_boroughs AS (
             SELECT borough FROM gold.agg_congestion
             WHERE borough NOT IN ('Unknown', 'N/A')
-            GROUP BY 1 ORDER BY sum(trip_count) DESC LIMIT 5
+            GROUP BY 1 ORDER BY sum(trip_count) DESC LIMIT 4
         )
         SELECT hour, borough,
-               round(sum(avg_speed_kmh * trip_count) / sum(trip_count), 1) AS avg_speed_kmh,
+               round(median(avg_speed_kmh), 1) AS median_speed_kmh,
                sum(trip_count) AS trips
         FROM gold.agg_congestion
         WHERE borough IN (SELECT borough FROM top_boroughs)
@@ -164,7 +170,7 @@ def _build_figures(frames: dict[str, pd.DataFrame]) -> dict[str, go.Figure]:
             index="zone_name", columns="hour", values="trip_count", fill_value=0
         )
         matrix = matrix.reindex(columns=range(24), fill_value=0)
-        figures["demand"] = _style(
+        demand_fig = _style(
             go.Figure(
                 data=go.Heatmap(
                     z=matrix.values,
@@ -174,21 +180,22 @@ def _build_figures(frames: dict[str, pd.DataFrame]) -> dict[str, go.Figure]:
                     colorbar=dict(title="trajets"),
                     hovertemplate="Zone %{y}<br>Heure %{x}h<br>%{z} trajets<extra></extra>",
                 )
-            ).update_layout(title="Demande : top 10 zones × heure", xaxis_title="Heure",
-                            yaxis_title=""),
+            ).update_layout(xaxis_title="Heure", yaxis_title=""),
             420,
         )
+        demand_fig.update_layout(margin=dict(l=215, r=10, t=44, b=10))
+        figures["demand"] = demand_fig
 
     daily = frames["daily"].copy()
     daily["trips_7d"] = daily["trips"].rolling(7, min_periods=1).mean().round(0)
+    daily = daily.rename(columns={"trips": "trajets", "trips_7d": "moyenne 7 jours"})
     figures["daily"] = _style(
         px.line(
             daily,
             x="trip_date",
-            y=["trips", "trips_7d"],
+            y=["trajets", "moyenne 7 jours"],
             labels={"value": "trajets", "trip_date": "", "variable": ""},
             color_discrete_sequence=[PALETTE[1], PALETTE[3]],
-            title="Évolution journalière de la demande",
         ),
         360,
     )
@@ -199,27 +206,28 @@ def _build_figures(frames: dict[str, pd.DataFrame]) -> dict[str, go.Figure]:
             px.line(
                 congestion,
                 x="hour",
-                y="avg_speed_kmh",
+                y="median_speed_kmh",
                 color="borough",
                 markers=True,
-                labels={"hour": "Heure", "avg_speed_kmh": "km/h", "borough": ""},
+                labels={"hour": "Heure", "median_speed_kmh": "km/h (médiane)", "borough": ""},
                 color_discrete_sequence=PALETTE,
-                title="Congestion : vitesse moyenne par heure et borough",
             ),
             360,
         )
 
-    weather = frames["weather"]
+    weather = frames["weather"].copy()
     if not weather.empty:
+        weather["trips_label"] = weather["trips"].map(
+            lambda value: f"{value:,.0f}".replace(",", " ")
+        )
         fig = px.bar(
             weather,
             x="condition",
             y="avg_duration",
-            text="trips",
+            text="trips_label",
             color="condition",
             color_discrete_sequence=PALETTE,
             labels={"condition": "", "avg_duration": "durée moyenne (min)"},
-            title="Impact météo sur la durée des trajets",
         )
         fig.update_traces(texttemplate="%{text} trajets", textposition="outside")
         figures["weather"] = _style(fig, 360)
@@ -234,7 +242,6 @@ def _build_figures(frames: dict[str, pd.DataFrame]) -> dict[str, go.Figure]:
                 color="co2_kg",
                 color_continuous_scale="Teal",
                 labels={"borough": "", "co2_kg": "kg CO₂ estimés"},
-                title="Empreinte carbone estimée par borough",
             ).update_layout(coloraxis_showscale=False),
             360,
         )
@@ -250,7 +257,6 @@ def _build_figures(frames: dict[str, pd.DataFrame]) -> dict[str, go.Figure]:
                 color="rows",
                 color_continuous_scale="OrRd",
                 labels={"rows": "lignes", "reject_reason": ""},
-                title="Quarantaine : motifs de rejet",
             ).update_layout(coloraxis_showscale=False),
             320,
         )
@@ -342,7 +348,7 @@ def build(
     panels = [
         ("daily", "Demande dans le temps", "Où et quand la demande est-elle la plus forte ?"),
         ("demand", "Demande par zone", "Top 10 zones × heure — heatmap"),
-        ("congestion", "Congestion", "Vitesse moyenne par heure et borough"),
+        ("congestion", "Congestion", "Vitesse médiane par heure et borough"),
         ("weather", "Météo", "Pluie, neige, ciel clair : quel impact ?"),
         ("co2", "Empreinte carbone", "Émissions estimées par borough"),
         ("quarantine", "Qualité", "Motifs de mise en quarantaine"),
@@ -419,6 +425,7 @@ footer {{ padding:10px 0 40px; color:var(--muted); font-size:12px; text-align:ce
 @media print {{ body {{ background:#fff; }} .hero {{ background:#0b4f6c !important;
   -webkit-print-color-adjust:exact; print-color-adjust:exact; }} }}
 </style>
+<script>{get_plotlyjs()}</script>
 </head>
 <body>
 <header class="hero">
@@ -447,7 +454,6 @@ footer {{ padding:10px 0 40px; color:var(--muted); font-size:12px; text-align:ce
 </main>
 <footer>Cloud Lakehouse Mobilité urbaine · Zakaria Ezzaami · INPT · Projet académique 2027 ·
   stack open source 0 $</footer>
-<script>{get_plotlyjs()}</script>
 </body>
 </html>
 """
