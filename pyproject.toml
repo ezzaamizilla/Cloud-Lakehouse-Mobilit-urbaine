@@ -26,7 +26,7 @@ classifiers = [
 
 dependencies = [
     "duckdb>=1.4,<2.0",
-    "dbt-duckdb>=1.11,<1.12",
+    "dbt-duckdb>=1.11,<1.13",
     "pandas>=2.2,<3.0",
     "pyarrow>=17,<24",
     "boto3>=1.35,<2.0",
